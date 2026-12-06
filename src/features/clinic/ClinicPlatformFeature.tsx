@@ -33,10 +33,10 @@ import {
   BaseApiService,
   DomainGuard,
   ErrorCode,
-  HasId,
   ProblemDetail,
   UserRole,
 } from "../../core/baseDomainCore";
+import type { components } from "../../generated/api-types";
 import {
   AuthProvider,
   ConfirmActionDialog,
@@ -70,90 +70,64 @@ import {
 // 1. DTOs & DOMAIN MODELS (1:1 with ClinicPlatformFeature.java)
 // ==========================================
 
-export interface OrganisationDto extends HasId<string> {
-  id?: string;
-  name: string;
-  cvrNumber: string;
-  address?: string;
-  postalCode?: string;
-  phoneNumber?: string;
-  iban?: string;
-  currency?: string;
+export type OrganisationDto = components["schemas"]["OrganisationDto"] & {
   contactEmail?: string;
   contactPhone?: string;
   createdAt?: string;
-}
+};
 
-export interface ClientProfileDto extends HasId<string> {
-  id?: string;
-  userId?: string;
-  fullName: string;
-  email: string;
+export type ClientProfileDto = components["schemas"]["ClientProfileDto"] & {
   phone?: string;
-  phoneNumber?: string;
-  dateOfBirth?: string;
-  homeAddress?: string;
-  postalCode?: string;
   cprOrIdentifier?: string;
   notes?: string;
   createdAt?: string;
-}
+};
 
-export interface ProviderProfileDto extends HasId<string> {
-  id?: string;
-  userUuid?: string;
+export type ProviderProfileDto = components["schemas"]["ProviderProfileDto"] & {
   userId?: string;
-  organisationId?: string;
-  organisation?: OrganisationDto | null;
-  displayName?: string;
   fullName?: string;
   title?: string;
   specialty?: string;
   bio?: string;
-  biography?: string;
-  workingHoursJson?: string;
-  videoMeetingUrl?: string;
-  iban?: string;
-  currency?: string;
   createdAt?: string;
-}
+};
 
-export interface ServiceDto extends HasId<string> {
-  id?: string;
-  organisationId?: string;
-  provider?: ProviderProfileDto | null;
-  organisation?: OrganisationDto | null;
-  name: string;
-  description?: string;
-  durationMinutes: number;
-  price?: number;
+export type ServiceDto = components["schemas"]["ServiceDto"] & {
   priceDkk?: number;
-  location?: string;
-  currency?: string;
   active?: boolean;
-  isActive?: boolean;
-}
+};
 
-export type HandshakeStatus = "PENDING" | "REQUESTED" | "ACTIVE" | "ACCEPTED" | "TERMINATED" | "REVOKED";
+export type HandshakeStatus = components["schemas"]["ClientTherapistHandshakeDto"]["status"];
 
-export interface ClientTherapistHandshakeDto extends HasId<string> {
-  id?: string;
+export type ClientTherapistHandshakeDto = Omit<
+  components["schemas"]["ClientTherapistHandshakeDto"],
+  "status"
+> & {
   clientId?: string;
-  clientUuid?: string;
   therapistId?: string;
-  therapistUuid?: string;
-  clientName?: string;
-  therapistName?: string;
-  organisationName?: string;
   status: HandshakeStatus | string;
-  allowedBranches?: string;
   sharedJournalAccess?: boolean;
-  historyStartDate?: string | null;
-  historyEndDate?: string | null;
-  customRestrictions?: string | null;
   requestedAt?: string;
   respondedAt?: string;
-}
+};
+
+export type ClinicDirectoryDto = components["schemas"]["ClinicDirectoryDto"];
+
+export type ClientOverviewAppointmentDto =
+  components["schemas"]["ClientOverviewAppointmentDto"];
+
+export type ClientOverviewHandshakeDto =
+  components["schemas"]["ClientOverviewHandshakeDto"];
+
+export type ClientOverviewDto = components["schemas"]["ClientOverviewDto"];
+
+export type TherapistOverviewAppointmentDto =
+  components["schemas"]["TherapistOverviewAppointmentDto"];
+
+export type TherapistOverviewClientDto =
+  components["schemas"]["TherapistOverviewClientDto"];
+
+export type TherapistOverviewDto = components["schemas"]["TherapistOverviewDto"];
 
 export interface OnboardingRequestDto {
   organisationName: string;
@@ -1341,19 +1315,7 @@ export const ClinicPlatformFeatureView: React.FC = () => {
 // 4. PORTAL WORKSPACE WRAPPERS (Next.js App Router Integration)
 // ==========================================
 
-export interface MeUserContext {
-  userUuid?: string;
-  username?: string;
-  fullName?: string;
-  email?: string;
-  roles?: string[];
-  isTherapist?: boolean;
-  isAdmin?: boolean;
-  clientProfile?: ClientProfileDto | null;
-  providerProfile?: ProviderProfileDto | null;
-  canCreateServices?: boolean;
-  missingProfileFields?: string[];
-}
+export type MeUserContext = Partial<components["schemas"]["MeUserContextDto"]>;
 
 export interface ResolvePortalShellInput {
   locale: string;

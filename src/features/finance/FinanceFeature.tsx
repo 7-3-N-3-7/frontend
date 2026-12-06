@@ -33,6 +33,7 @@ import {
   HasId,
   ProblemDetail,
 } from '../../core/baseDomainCore';
+import type { components } from '../../generated/api-types';
 import {
   ConfirmActionDialog,
   ProblemAlert,
@@ -45,25 +46,14 @@ import { SupportedUiLocale, useUiLocale } from '../i18n/I18nFeature';
 // 1. DTO CONTRACTS (1:1 mirror of FinanceFeature.java Records)
 // ============================================================================
 
-export interface InvoiceDto extends HasId<string> {
-  readonly id?: string;
-  readonly invoiceId?: string;
-  readonly clientUuid: string;
+export type InvoiceDto = components['schemas']['FinanceInvoiceItemDto'] & {
   readonly therapistUuid?: string;
   readonly appointmentId?: string;
-  readonly invoiceNumber?: string;
-  readonly description?: string;
-  readonly amount?: number;
   readonly amountNetDkk?: number;
   readonly vatRatePercent?: number;
   readonly amountVatDkk?: number;
-  readonly amountGrossDkk?: number;
-  readonly currency: string;
-  readonly status?: string;
   readonly payImmediately?: boolean;
-  readonly gitCommitHash?: string;
-  readonly createdAt?: string;
-}
+};
 
 export interface PaymentDto extends HasId<string> {
   readonly id?: string;
@@ -109,120 +99,45 @@ export interface LedgerSummaryDto extends HasId<string> {
   readonly voucherCommitCount: number;
 }
 
-export interface VippsTierConfig {
-  readonly productType: string;
-  readonly planName: string;
-  readonly amountDkk: number;
-  readonly payoutIban: string;
-  readonly vippsMsn: string;
-  readonly glAccount: string;
-  readonly grantedRole: string;
-}
+export type VippsTierConfig = components['schemas']['VippsTierConfigDto'];
 
-export interface VippsConfigDto {
-  readonly bundleSymbolicName: string;
-  readonly bundleVersion: string;
-  readonly pluginName: string;
-  readonly apiBaseUrl?: string;
-  readonly merchantName?: string;
-  readonly merchantCvr?: string;
-  readonly clinicPayoutIban: string;
-  readonly clinicVippsMsn: string;
-  readonly tiers: {
-    readonly THERAPIST_ACCESS: VippsTierConfig;
-    readonly MANAGEMENT_ACCESS: VippsTierConfig;
+export type VippsConfigDto = components['schemas']['VippsConfigDto'];
+
+export type VippsAgreementItem = components['schemas']['VippsAgreementItemDto'];
+
+export type VippsCheckoutReceipt = components['schemas']['VippsCheckoutReceiptDto'];
+
+export type PrepaidSavingsDto = components['schemas']['PrepaidSavingsDto'];
+
+export type FinanceSubscriptionDto = components['schemas']['FinanceSubscriptionDto'];
+
+export type InstallmentPlanDto = components['schemas']['InstallmentPlanDto'];
+
+export type GlAccountDto = components['schemas']['GlAccountDto'];
+
+export type FinanceGitHistoryItem = Partial<
+  components['schemas']['FinanceGitCommitDto']
+> &
+  Pick<components['schemas']['FinanceGitCommitDto'], 'commitHash' | 'message'> & {
+    readonly shortHash?: string;
+    readonly authorName?: string;
   };
-  readonly grantedRoles?: string[];
-}
 
-export interface VippsAgreementItem {
-  readonly agreementId: string;
-  readonly productType: string;
-  readonly planName: string;
-  readonly amountDkk: number;
-  readonly currency: string;
-  readonly paymentMethod: string;
-  readonly maskedInstrument: string;
-  readonly payoutIban: string;
-  readonly vippsMsn: string;
-  readonly grantedRole?: string | null;
-  readonly status: string;
-  readonly chargeCount?: number;
-  readonly gitCommitHash?: string;
-}
-
-export interface VippsCheckoutReceipt {
-  readonly status: string;
-  readonly productType: string;
-  readonly planName: string;
-  readonly amountDkk: number;
-  readonly currency: string;
-  readonly maskedInstrument: string;
-  readonly payoutIban: string;
-  readonly vippsMsn: string;
-  readonly grantedRole?: string | null;
-  readonly agreementId?: string | null;
-  readonly vippsReferenceId: string;
-  readonly redirectUrl?: string | null;
-  readonly merchantName?: string;
-  readonly merchantCvr?: string;
-  readonly apiBaseUrl?: string;
-  readonly gitCommitHash: string;
-}
-
-export interface ClientFinanceOverviewDto {
-  readonly clientUuid: string;
+export type ClientFinanceOverviewDto = Omit<
+  components['schemas']['ClientFinanceOverviewDto'],
+  'invoices' | 'gitHistory'
+> & {
   readonly invoices: InvoiceDto[];
-  readonly prepaidSavings: {
-    readonly savingsAccountId: string;
-    readonly balance: number;
-    readonly remainingClips: number;
-    readonly currency: string;
-  };
-  readonly subscriptions: Array<{
-    readonly subscriptionId: string;
-    readonly planName: string;
-    readonly monthlyAmount: number;
-    readonly currency: string;
-    readonly status: string;
-  }>;
-  readonly installmentPlans: Array<{
-    readonly loanId: string;
-    readonly description: string;
-    readonly principalAmount: number;
-    readonly remainingPrincipal: number;
-    readonly installmentsCount: number;
-    readonly paidInstallments: number;
-    readonly currency: string;
-    readonly status: string;
-  }>;
-  readonly vippsAgreements?: VippsAgreementItem[];
-  readonly vippsConfig?: VippsConfigDto;
-  readonly gitHistory: Array<{
-    readonly commitHash: string;
-    readonly shortHash?: string;
-    readonly message: string;
-    readonly authorName: string;
-  }>;
-}
+  readonly gitHistory: FinanceGitHistoryItem[];
+};
 
-export interface GeneralLedgerSummaryDto {
-  readonly chartOfAccounts: Array<{
-    readonly code?: string;
-    readonly glCode?: string;
-    readonly name: string;
-    readonly type: string;
-    readonly balance: number;
-  }>;
-  readonly vippsAgreements?: VippsAgreementItem[];
-  readonly vippsConfig?: VippsConfigDto;
-  readonly gitHistory: Array<{
-    readonly commitHash: string;
-    readonly shortHash?: string;
-    readonly message: string;
-    readonly authorName: string;
-  }>;
-}
+export type GeneralLedgerSummaryDto = Omit<
+  components['schemas']['GeneralLedgerSummaryDto'],
+  'journalEntries' | 'gitHistory'
+> & {
+  readonly journalEntries?: components['schemas']['GlJournalEntryDto'][];
+  readonly gitHistory: FinanceGitHistoryItem[];
+};
 
 // ============================================================================
 // 2. FEATURE API SERVICE (Module-Private — DO NOT EXPORT! Mirrors package-private in Java)

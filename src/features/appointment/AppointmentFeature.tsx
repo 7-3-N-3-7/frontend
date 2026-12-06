@@ -37,6 +37,7 @@ import {
   HasId,
   ProblemDetail,
 } from "../../core/baseDomainCore";
+import type { components } from "../../generated/api-types";
 import {
   ConfirmActionDialog,
   ProblemAlert,
@@ -49,94 +50,55 @@ import { SupportedUiLocale, useUiLocale } from "../i18n/I18nFeature";
 // 1. DTO CONTRACTS & DOMAIN TYPES (1:1 med AppointmentFeature.java)
 // ============================================================================
 
-export type AppointmentStatus =
-  | "SCHEDULED"
-  | "CONFIRMED"
-  | "COMPLETED"
-  | "CANCELLED"
-  | "NO_SHOW";
+export type AppointmentStatus = NonNullable<
+  components["schemas"]["AppointmentDto"]["status"]
+>;
 
 export type AppointmentStatusFilter = "active" | "all" | "cancelled";
 
-export interface AppointmentDto extends HasId<string> {
-  id?: string;
+export type AppointmentDto = components["schemas"]["AppointmentDto"] & {
   clientId?: string;
-  clientUuid?: string;
   therapistId?: string;
-  therapistUuid?: string;
-  serviceId?: string;
-  clientName: string;
-  therapistName?: string;
-  organisationName?: string;
-  location?: string;
-  title?: string;
   notes?: string;
-  status?: AppointmentStatus;
-  startTime: string;
-  endTime?: string;
-  gitCommitHash?: string;
-  journalEntryId?: string;
-}
+};
 
-export interface TimefoldSlotSuggestionDto {
-  slot?: string;
-  startTime: string;
-  endTime: string;
-  therapistId?: string;
-  available?: boolean;
-  overlaps?: boolean;
-  inPast?: boolean;
-  withinWorkingHours?: boolean;
-  hardScore?: number;
-  softScore?: number;
-  score?: string | number;
-  reason?: string;
-  recommended?: boolean;
-}
+export type TimefoldSlotSuggestionDto = Omit<
+  Partial<components["schemas"]["TimefoldSlotSuggestionDto"]>,
+  "startTime" | "endTime" | "score"
+> &
+  Pick<components["schemas"]["TimefoldSlotSuggestionDto"], "startTime" | "endTime"> & {
+    therapistId?: string;
+    score?: string | number;
+  };
 
-export interface TimefoldScheduleResponseDto {
-  solver?: string;
-  therapistUuid?: string;
-  date?: string;
-  durationMinutes?: number;
-  workingHoursWindow?: string;
+export type TimefoldScheduleResponseDto = Omit<
+  Partial<components["schemas"]["TimefoldScheduleResponseDto"]>,
+  "recommendedSlot" | "slots"
+> & {
   recommendedSlot?: string | null;
-  solverScore?: string;
-  feasible?: boolean;
   slots?: TimefoldSlotSuggestionDto[];
-}
+};
 
-export interface AppointmentGitCommitDto {
-  commitHash: string;
+export type AppointmentGitCommitDto = Omit<
+  components["schemas"]["AppointmentGitCommitDto"],
+  "branch" | "fullHash"
+> & {
+  branch?: string;
   fullHash?: string;
-  author: string;
-  timestamp: string;
-  message: string;
-  snapshot: string;
-}
+};
 
-export interface DirectoryProviderDto {
-  id?: string;
+export type DirectoryProviderDto = components["schemas"]["ProviderProfileDto"] & {
   userUuid: string;
-  organisationId?: string;
-  organisationName?: string;
   displayName: string;
-  biography?: string;
-  workingHoursJson?: string;
-}
+};
 
-export interface DirectoryServiceDto {
+export type DirectoryServiceDto = Omit<
+  components["schemas"]["ServiceDto"],
+  "id" | "durationMinutes"
+> & {
   id: string;
-  providerProfileId?: string;
-  organisationId?: string;
-  name: string;
-  description?: string;
   durationMinutes?: number;
-  price?: number;
-  location?: string;
-  currency?: string;
-  isActive?: boolean;
-}
+};
 
 export interface ClinicClientOptionDto {
   userId?: string;
@@ -145,7 +107,9 @@ export interface ClinicClientOptionDto {
 }
 
 export interface ClinicDirectoryDto {
-  organisations?: Array<{ id: string; name: string }>;
+  organisations?: Array<
+    Pick<components["schemas"]["OrganisationDto"], "name"> & { id: string }
+  >;
   providers: DirectoryProviderDto[];
   services: DirectoryServiceDto[];
 }
@@ -3739,7 +3703,7 @@ export const AppointmentFeatureView: React.FC<AppointmentFeatureViewProps> = ({
                           <div className="md:col-span-5">
                             <BookingCalendarGrid
                               selectedDate={rescheduleDate}
-                              onSelectDate={(iso) => setRescheduleDate(iso)}
+                              onSelectDate={setRescheduleDate}
                               locale={locale}
                               copy={copy}
                               minDate={getTodayIsoDate()}

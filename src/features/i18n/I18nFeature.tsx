@@ -34,46 +34,48 @@ import React, {
   useMemo,
 } from "react";
 import { NextIntlClientProvider } from "next-intl";
-import {
-  BaseApiService,
-  DomainGuard,
-  ErrorCode,
-  HasId,
-} from "../../core/baseDomainCore";
+import { BaseApiService, DomainGuard, ErrorCode } from "../../core/baseDomainCore";
+import type { components } from "../../generated/api-types";
 import { ConfirmActionDialog, ProblemAlert, useBaseCrud } from "../../core/baseUiCore";
 
 // ==========================================
 // 1. DTOs & DOMAIN MODELS (1:1 with I18nFeature.java)
 // ==========================================
 
-export interface I18nDictionaryDto extends HasId<string> {
+export type I18nDictionaryDocumentDto = Omit<
+  components["schemas"]["I18nDictionaryDto"],
+  "translations"
+> & {
+  translations: Record<string, unknown>;
+};
+
+export type I18nDictionaryDto = Omit<
+  components["schemas"]["TranslationEntryDto"],
+  "id" | "namespace"
+> & {
   id?: string;
-  locale: string;
   namespace?: string;
-  translationKey: string;
-  translationValue: string;
-  updatedAt?: string;
-}
+};
 
-export interface TranslationUpdateRequest {
-  locale: string;
-  translationKey: string;
-  translationValue: string;
-}
+export type TranslationUpdateRequest =
+  components["schemas"]["CreateTranslationEntryRequestDto"];
 
-export interface LocaleSummary {
-  locale: string;
+export type LocaleSummary = Omit<
+  components["schemas"]["LocaleSummaryDto"],
+  "completionPct" | "missingCount" | "totalKeysInDoc" | "totalReferenceKeys" | "translatedCount"
+> & {
   name?: string;
-  displayName?: string;
   nativeName?: string;
-  flag: string;
   enabled?: boolean;
-  published?: boolean;
   completionPct?: number;
   completionPercentage?: number;
+  missingCount?: number;
+  totalKeysInDoc?: number;
+  totalReferenceKeys?: number;
+  translatedCount?: number;
   translatedKeys?: number;
   totalKeys?: number;
-}
+};
 
 export const SUPPORTED_LOCALES = [
   "da",

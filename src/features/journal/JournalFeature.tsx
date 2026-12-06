@@ -34,12 +34,8 @@ import React, {
   useRef,
   useState,
 } from "react";
-import {
-  BaseApiService,
-  DomainGuard,
-  ErrorCode,
-  HasId,
-} from "../../core/baseDomainCore";
+import { BaseApiService, DomainGuard, ErrorCode } from "../../core/baseDomainCore";
+import type { components } from "../../generated/api-types";
 import {
   ConfirmActionDialog,
   ProblemAlert,
@@ -57,7 +53,7 @@ import {
 // 1. DTO CONTRACTS & PRIVACY FILTER (1:1 med JournalFeature.java)
 // ============================================================================
 
-export interface TherapistNoteDto extends HasId<string> {
+export interface TherapistNoteDto {
   id?: string;
   journalEntryId: string;
   therapistId: string;
@@ -67,47 +63,30 @@ export interface TherapistNoteDto extends HasId<string> {
   createdAt?: string;
 }
 
-export interface TherapistClinicalNoteDto extends HasId<string> {
-  id?: string;
+export type TherapistClinicalNoteDto = components["schemas"]["TherapistClinicalNoteDto"] & {
   clientId?: string;
-  clientUuid?: string;
   therapistId?: string;
-  authorTherapistUuid?: string;
-  authorTherapistName?: string;
-  organisationName?: string;
   title?: string;
   content?: string;
-  confidentialMarkdown?: string;
-  gitCommitHash?: string;
-  createdAt?: string;
-}
+};
 
-export interface GitCommitDto {
-  commitHash: string;
+export type GitCommitDto = Omit<
+  components["schemas"]["GitCommitDto"],
+  "branch" | "fullHash"
+> & {
+  branch?: string;
   fullHash?: string;
-  author: string;
-  timestamp: string;
-  message: string;
-  snapshot: string;
-}
+};
 
-export interface JournalEntryDto extends HasId<string> {
-  id?: string;
+export type JournalEntryDto = components["schemas"]["JournalEntryDto"] & {
   userId?: string;
-  clientUuid?: string;
-  title: string;
-  content: string;
-  moodRating?: number;
   sharedWithTherapist?: boolean;
-  sharedWithTherapists?: boolean;
-  sharedTherapistUuids?: string[];
-  gitBranch?: string;
-  gitCommitHash?: string;
-  timestamp?: string;
   createdAt?: string;
   updatedAt?: string;
   therapistNotes?: TherapistNoteDto[];
-}
+};
+
+export type TimelineEntryDto = components["schemas"]["TimelineEntryDto"];
 
 export type JournalEventCategory =
   | "sessions"
@@ -188,11 +167,7 @@ interface ClinicClientRecord {
   email?: string;
 }
 
-interface ClientJournalBundleResponse {
-  clientUuid?: string;
-  entries?: JournalEntryDto[];
-  clinicalNotes?: TherapistClinicalNoteDto[];
-}
+type ClientJournalBundleResponse = Partial<components["schemas"]["ClientJournalBundleDto"]>;
 
 class JournalApiService extends BaseApiService<JournalEntryDto, string> {
   constructor() {

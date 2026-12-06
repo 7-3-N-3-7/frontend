@@ -22,11 +22,8 @@
  */
 
 import React, { useState } from "react";
-import {
-  BaseApiService,
-  DomainGuard,
-  HasId,
-} from "../../core/baseDomainCore";
+import { BaseApiService, DomainGuard } from "../../core/baseDomainCore";
+import type { components } from "../../generated/api-types";
 import {
   ConfirmActionDialog,
   ProblemAlert,
@@ -39,13 +36,7 @@ import { SupportedUiLocale, useUiLocale } from "../i18n/I18nFeature";
 // 1. DTO CONTRACTS (Management / Clinic KPI & Audit Overview)
 // ============================================================================
 
-export interface ManagementKpiDto extends HasId<string> {
-  readonly id?: string;
-  readonly metricName: string;
-  readonly metricValue: number;
-  readonly unit: string;
-  readonly department: string;
-}
+export type ManagementKpiDto = components["schemas"]["ManagementKpiDto"];
 
 // ============================================================================
 // 2. MODULE-PRIVATE API SERVICE (Strictly encapsulated — NO 'export' keyword!)
