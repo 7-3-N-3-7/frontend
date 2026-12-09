@@ -1,28 +1,22 @@
-name: Build and Push Docker Image
+# Production & staging GHCR publishes are centrally orchestrated by
+# 7-3-N-3-7/api/.github/workflows/sdlc-release-and-ghcr.yml after green SDLC gates.
+# This workflow validates that the frontend Dockerfile builds on PRs without pushing to GHCR.
+name: Verify Frontend Docker Image Build
 
 on:
-  push:
-    branches: [ "main", "master" ]
-    # Publish semver tags as releases.
-    tags: [ 'v*.*.*' ]
   pull_request:
-    branches: [ "main", "master" ]
+    branches: ["dev", "main"]
+  workflow_dispatch:
 
 env:
-  # Use ghcr.io for GitHub Container Registry
   REGISTRY: ghcr.io
-  # github.repository as <account>/<repo>
   IMAGE_NAME: ${{ github.repository }}
 
 jobs:
-  build-and-push:
+  build-check:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      packages: write
-      # This is used to complete the identity challenge
-      # with sigstore/fulcio when running outside of PRs.
-      id-token: write
 
     steps:
       - name: Checkout repository
@@ -43,7 +37,6 @@ jobs:
             fi
           done
           echo "ref=$RESOLVED" >> "$GITHUB_OUTPUT"
-          echo "Resolved control-plane ref: $RESOLVED (requested: $EFFECTIVE_BRANCH)"
 
       - name: Checkout control-plane repository (7-3-N-3-7/api)
         uses: actions/checkout@v4
@@ -53,45 +46,20 @@ jobs:
           path: .control-plane
           token: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
 
-      - name: Ensure SDLC control-plane assets exist
-        env:
-          CROSS_REPO_TOKEN: ${{ secrets.SDLC_PROJECT_TOKEN || github.token }}
-        run: |
-          if [ ! -f .control-plane/sdlc.config.json ]; then
-            git -C .control-plane fetch --depth=1 "https://x-access-token:${CROSS_REPO_TOKEN}@github.com/7-3-N-3-7/api.git" dev
-            git -C .control-plane checkout FETCH_HEAD
-          fi
-
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      # Login against a Docker registry
-      - name: Log into registry ${{ env.REGISTRY }}
-        uses: docker/login-action@v3
-        with:
-          registry: ${{ env.REGISTRY }}
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      # Extract metadata (tags, labels) for Docker
       - name: Extract Docker metadata
         id: meta
         uses: docker/metadata-action@v5
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
-          tags: |
-            type=ref,event=branch
-            type=ref,event=pr
-            type=semver,pattern={{version}}
-            type=sha
 
-      # Build and push Docker image with Buildx
-      - name: Build and push Docker image
-        id: build-and-push
+      - name: Build Docker image (PR verification only — push disabled)
         uses: docker/build-push-action@v5
         with:
           context: .
-          push: ${{ github.event_name != 'pull_request' }}
+          push: false
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
@@ -99,6 +67,3 @@ jobs:
           build-contexts: |
             specs=.control-plane/specs
             controlplane=.control-plane
-          build-args: |
-            VITE_DOMAIN=157.180.43.151.nip.io
-            VITE_IAM_URL=https://login.157.180.43.151.nip.io

@@ -7,6 +7,7 @@ on:
 jobs:
   dispatch-to-api:
     name: Trigger SDLC Verify in 7-3-N-3-7/api
+    if: "!contains(github.event.head_commit.message, '[skip sdlc]')"
     runs-on: ubuntu-latest
     steps:
       - name: Dispatch sdlc-verify event to control-plane

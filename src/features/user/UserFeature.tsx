@@ -22,7 +22,8 @@
  */
 
 import React, { useState } from 'react';
-import { BaseApiService, DomainGuard, HasId } from '../../core/baseDomainCore';
+import { BaseApiService, DomainGuard } from '../../core/baseDomainCore';
+import type { components } from '../../generated/api-types';
 import {
   ConfirmActionDialog,
   ProblemAlert,
@@ -35,22 +36,13 @@ import { SupportedUiLocale, useUiLocale } from '../i18n/I18nFeature';
 // 1. DTO CONTRACTS (1:1 mirror of UserFeature.UserDto Java Record)
 // ============================================================================
 
-export type UserRole = 'CLIENT' | 'ADMIN' | 'THERAPIST';
+export type UserRole = components['schemas']['UserDto']['role'];
 
-export interface UserDto extends HasId<string> {
-  readonly id?: string;
-  readonly username: string;
+export type UserDto = components['schemas']['UserDto'] & {
   readonly email?: string;
-  readonly password?: string;
-  readonly role: UserRole | string;
-}
+};
 
-export interface UserProfileDto {
-  readonly userUuid: string;
-  readonly email: string;
-  readonly name: string;
-  readonly primaryRole: string;
-}
+export type UserProfileDto = components['schemas']['UserProfileDto'];
 
 // ============================================================================
 // 2. FEATURE API SERVICE (Module-Private — DO NOT EXPORT! Mirrors package-private in Java)
@@ -262,7 +254,7 @@ const UserFeatureAuthorizedContent: React.FC = () => {
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState<string>('CLIENT');
+  const [role, setRole] = useState<UserRole>('CLIENT');
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [roleFilter, setRoleFilter] = useState<'ALL' | 'ADMIN' | 'THERAPIST' | 'CLIENT'>('ALL');
@@ -398,7 +390,7 @@ const UserFeatureAuthorizedContent: React.FC = () => {
             id="user-role-select"
             data-testid="select-role"
             value={role}
-            onChange={(e) => setRole(e.target.value)}
+            onChange={(e) => setRole(e.target.value as UserRole)}
             className="min-h-11 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-teal-600 focus:outline-none"
           >
             <option value="CLIENT">{localizeUserRole('CLIENT', locale)}</option>

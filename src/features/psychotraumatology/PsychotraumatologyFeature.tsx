@@ -25,7 +25,8 @@
  */
 
 import React, { useEffect, useState } from 'react';
-import { BaseApiService, DomainGuard, ErrorCode, HasId } from '../../core/baseDomainCore';
+import { BaseApiService, DomainGuard, ErrorCode } from '../../core/baseDomainCore';
+import type { components } from '../../generated/api-types';
 import {
   ConfirmActionDialog,
   ProblemAlert,
@@ -38,17 +39,9 @@ import { SupportedUiLocale, useUiLocale } from '../i18n/I18nFeature';
 // 1. DTO CONTRACT & DOMAIN HELPERS (1:1 mirror of PsychotraumatologyFeature.java)
 // ============================================================================
 
-export interface PsychotraumatologyTestDto extends HasId<string> {
-  readonly id?: string;
-  readonly clientUuid: string;
-  readonly therapistUuid?: string | null;
-  readonly testType: string;
-  readonly score: number;
-  readonly severity: string;
-  readonly answersJson: string;
-  readonly timestamp?: string;
+export type PsychotraumatologyTestDto = components['schemas']['PsychotraumatologyTestDto'] & {
   readonly createdAt?: string;
-}
+};
 
 export interface PsychotraumatologyFeatureViewProps {
   portalMode?: 'client' | 'provider';

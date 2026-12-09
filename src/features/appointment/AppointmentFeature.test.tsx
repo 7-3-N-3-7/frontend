@@ -1793,8 +1793,11 @@ describe("AppointmentFeature Trin 1 UI (Timefold AI, Reschedule, JGit, Filters &
 
   it("excludes dual-role therapist from therapist dropdown in client portal and exercises pure calendar helpers", async () => {
     const janCells = buildCalendarMonthCells(2026, 0);
-    expect(janCells.length % 7).toBe(0);
+    expect(janCells).toHaveLength(42);
     expect(janCells.filter(Boolean)).toHaveLength(31);
+    const decCells = buildCalendarMonthCells(2026, 11);
+    expect(decCells).toHaveLength(42);
+    expect(decCells.filter(Boolean)).toHaveLength(31);
     expect(formatMonthYearHeading(2026, 13, "da")).toContain("Februar 2026");
     expect(formatIsoDateHuman("")).toBe("");
     expect(formatIsoDateHuman("2026-11-15", "es")).toBe("15 nov 2026");
