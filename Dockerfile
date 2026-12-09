@@ -21,9 +21,12 @@ COPY --from=controlplane sdlc.config.json /workspace/sdlc.config.json
 # Next.js telemetry is disabled
 ENV NEXT_TELEMETRY_DISABLED=1
 
-# 1. Run Vitest unit tests with 100% coverage gate and publish HTML report to public/frontend-coverage/
-# 2. Build the Next.js app (so self-contained UI Playwright BDD runs against the compiled production build)
-# 3. Run unified self-contained Cucumber BDD suite (API + UI + Visual Regression) and publish report to public/frontend-cucumber/
+# 1. Verify OpenAPI TypeScript contract parity against backend specs
+# 2. Run Vitest unit tests with 100% coverage gate and publish HTML report to public/frontend-coverage/
+# 3. Build the Next.js app (so self-contained UI Playwright BDD runs against the compiled production build)
+# 4. Run unified self-contained Cucumber BDD suite (API + UI + Visual Regression) and publish report to public/frontend-cucumber/
+RUN npm run check:api-types
+
 RUN npm run test:coverage && \
     mkdir -p public/frontend-coverage public/frontend-cucumber && \
     cp -r coverage/* public/frontend-coverage/ && \
