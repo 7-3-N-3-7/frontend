@@ -185,6 +185,15 @@ When(
           cucumber: fullBdd,
           istanbul: { line: 1, statement: 1, function: 1, branch: 1 },
         },
+        contracts: {
+          enabled: true,
+          passed: true,
+          expectedSha256: "a".repeat(64),
+          backendSha256: "a".repeat(64),
+          committedSha256: "a".repeat(64),
+          frontendHeaderSha256: "a".repeat(64),
+          reasons: [],
+        },
       },
       state.config
     );
@@ -220,6 +229,15 @@ When(
         frontend: {
           cucumber: cucumberReport,
           istanbul: { line: 1, statement: 1, function: 1, branch: 1 },
+        },
+        contracts: {
+          enabled: true,
+          passed: true,
+          expectedSha256: "a".repeat(64),
+          backendSha256: "a".repeat(64),
+          committedSha256: "a".repeat(64),
+          frontendHeaderSha256: "a".repeat(64),
+          reasons: [],
         },
       },
       state.config

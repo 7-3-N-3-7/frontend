@@ -532,7 +532,8 @@ const MONTH_NAMES_BY_LOCALE: Record<SupportedUiLocale, readonly string[]> = {
 };
 
 /**
- * Opbygger en mandag-startende kalendermatrix for `(year, monthIndex0)` med `null` for tomme celler.
+ * Opbygger en mandag-startende 6-ugers (42 celler) kalendermatrix for `(year, monthIndex0)`
+ * med `null` for tomme celler, så kalenderhøjden forbliver stabil på tværs af alle måneder.
  */
 export function buildCalendarMonthCells(
   year: number,
@@ -549,7 +550,7 @@ export function buildCalendarMonthCells(
   for (let d = 1; d <= daysInMonth; d++) {
     cells.push(`${year}-${mm}-${String(d).padStart(2, "0")}`);
   }
-  while (cells.length % 7 !== 0) {
+  while (cells.length < 42) {
     cells.push(null);
   }
   return cells;

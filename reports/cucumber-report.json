@@ -7,27 +7,55 @@
         "id": "generic-github-sdlc-framework-(dual-layer-spec-&-gate-contract);github-issue-with-gherkin-generates-linked-branch-and-invalid-outer-bdd-state",
         "keyword": "Scenario",
         "line": 8,
+<<<<<<< HEAD
         "name": "GitHub Issue with Gherkin generates linked branch and Invalid Outer BDD state",
+=======
+        "name": "GitHub Issue with Gherkin generates linked branch and Red Outer BDD state",
+>>>>>>> f8ef90fb0829ca26a28ab924e246eb68df7ec958
         "steps": [
           {
             "keyword": "Before",
             "hidden": true,
             "result": {
               "status": "passed",
+<<<<<<< HEAD
               "duration": 34310499
+=======
+<<<<<<< HEAD
+              "duration": 33265128
+=======
+              "duration": 44556731
+>>>>>>> 14f27710450201a678fcb1c58e86870d9b97eecc
+>>>>>>> f8ef90fb0829ca26a28ab924e246eb68df7ec958
             }
           },
           {
             "arguments": [],
             "keyword": "Given ",
+<<<<<<< HEAD
             "line": 9,
+=======
+<<<<<<< HEAD
+            "line": 9,
+=======
+            "line": 8,
+>>>>>>> 14f27710450201a678fcb1c58e86870d9b97eecc
+>>>>>>> f8ef90fb0829ca26a28ab924e246eb68df7ec958
             "name": "SDLC configuration loaded from \"sdlc.config.json\" with strict 100% thresholds on JaCoCo and Istanbul",
             "match": {
               "location": "features\\step_definitions\\sdlc_framework_steps.ts:58"
             },
             "result": {
               "status": "passed",
+<<<<<<< HEAD
               "duration": 8441199
+=======
+<<<<<<< HEAD
+              "duration": 912483
+=======
+              "duration": 963293
+>>>>>>> 14f27710450201a678fcb1c58e86870d9b97eecc
+>>>>>>> f8ef90fb0829ca26a28ab924e246eb68df7ec958
             }
           },
           {
@@ -40,7 +68,15 @@
             },
             "result": {
               "status": "passed",
+<<<<<<< HEAD
               "duration": 18904699
+=======
+<<<<<<< HEAD
+              "duration": 4316334
+=======
+              "duration": 4443456
+>>>>>>> 14f27710450201a678fcb1c58e86870d9b97eecc
+>>>>>>> f8ef90fb0829ca26a28ab924e246eb68df7ec958
             }
           },
           {
@@ -53,20 +89,40 @@
             },
             "result": {
               "status": "passed",
+<<<<<<< HEAD
               "duration": 208099
+=======
+<<<<<<< HEAD
+              "duration": 326317
+=======
+              "duration": 260076
+>>>>>>> 14f27710450201a678fcb1c58e86870d9b97eecc
+>>>>>>> f8ef90fb0829ca26a28ab924e246eb68df7ec958
             }
           },
           {
             "arguments": [],
             "keyword": "And ",
             "line": 12,
+<<<<<<< HEAD
             "name": "SDLC transitions Issue 101 to project status \"Invalid (Outer BDD)\"",
+=======
+            "name": "SDLC transitions Issue 101 to project status \"Red (Outer BDD)\"",
+>>>>>>> f8ef90fb0829ca26a28ab924e246eb68df7ec958
             "match": {
               "location": "features\\step_definitions\\sdlc_framework_steps.ts:127"
             },
             "result": {
               "status": "passed",
+<<<<<<< HEAD
               "duration": 215700
+=======
+<<<<<<< HEAD
+              "duration": 309815
+=======
+              "duration": 306919
+>>>>>>> 14f27710450201a678fcb1c58e86870d9b97eecc
+>>>>>>> f8ef90fb0829ca26a28ab924e246eb68df7ec958
             }
           },
           {
@@ -74,7 +130,15 @@
             "hidden": true,
             "result": {
               "status": "passed",
+<<<<<<< HEAD
               "duration": 2587899
+=======
+<<<<<<< HEAD
+              "duration": 595101
+=======
+              "duration": 578218
+>>>>>>> 14f27710450201a678fcb1c58e86870d9b97eecc
+>>>>>>> f8ef90fb0829ca26a28ab924e246eb68df7ec958
             }
           },
           {
@@ -82,7 +146,15 @@
             "hidden": true,
             "result": {
               "status": "passed",
+<<<<<<< HEAD
               "duration": 496999
+=======
+<<<<<<< HEAD
+              "duration": 321317
+=======
+              "duration": 338222
+>>>>>>> 14f27710450201a678fcb1c58e86870d9b97eecc
+>>>>>>> f8ef90fb0829ca26a28ab924e246eb68df7ec958
             }
           }
         ],
@@ -118,7 +190,15 @@
         "description": "",
         "id": "generic-github-sdlc-framework-(dual-layer-spec-&-gate-contract);hierarchical-sub-issue-blocks-parent-issue-in-inner-tdd-until-child-reaches-done-and-all-100%-gates-pass",
         "keyword": "Scenario",
+<<<<<<< HEAD
         "line": 15,
+=======
+<<<<<<< HEAD
+        "line": 15,
+=======
+        "line": 13,
+>>>>>>> 14f27710450201a678fcb1c58e86870d9b97eecc
+>>>>>>> f8ef90fb0829ca26a28ab924e246eb68df7ec958
         "name": "Hierarchical Sub-Issue blocks Parent Issue in Inner TDD until child reaches Done and all 100% gates pass",
         "steps": [
           {
@@ -126,33 +206,101 @@
             "hidden": true,
             "result": {
               "status": "passed",
+<<<<<<< HEAD
               "duration": 7041799
+=======
+<<<<<<< HEAD
+              "duration": 8942013
+=======
+              "duration": 8663500
+>>>>>>> 14f27710450201a678fcb1c58e86870d9b97eecc
+>>>>>>> f8ef90fb0829ca26a28ab924e246eb68df7ec958
             }
           },
           {
             "arguments": [],
             "keyword": "Given ",
+<<<<<<< HEAD
             "line": 16,
+=======
+<<<<<<< HEAD
+            "line": 16,
+=======
+            "line": 14,
+>>>>>>> 14f27710450201a678fcb1c58e86870d9b97eecc
+>>>>>>> f8ef90fb0829ca26a28ab924e246eb68df7ec958
             "name": "SDLC configuration loaded from \"sdlc.config.json\" with strict 100% thresholds on JaCoCo and Istanbul",
             "match": {
               "location": "features\\step_definitions\\sdlc_framework_steps.ts:58"
             },
             "result": {
               "status": "passed",
+<<<<<<< HEAD
               "duration": 7308600
+=======
+<<<<<<< HEAD
+              "duration": 661213
+=======
+              "duration": 529250
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 15,
+            "name": "SDLC resolves child branch for Sub-Issue 102 titled \"GraphQL Field Mapping\" under parent branch \"feature/101-automated-board-sync\"",
+            "match": {
+              "location": "features/step_definitions/sdlc_framework_steps.ts:136"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 491606
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 16,
+            "name": "SDLC resolves child branch \"feature/102-graphql-field-mapping\" from base branch \"feature/101-automated-board-sync\"",
+            "match": {
+              "location": "features/step_definitions/sdlc_framework_steps.ts:148"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 292490
+>>>>>>> 14f27710450201a678fcb1c58e86870d9b97eecc
+>>>>>>> f8ef90fb0829ca26a28ab924e246eb68df7ec958
             }
           },
           {
             "arguments": [],
             "keyword": "When ",
             "line": 17,
+<<<<<<< HEAD
             "name": "SDLC resolves child branch for Sub-Issue 102 titled \"GraphQL Field Mapping\" under parent branch \"feature/101-automated-board-sync\"",
+=======
+<<<<<<< HEAD
+            "name": "SDLC resolves child branch for Sub-Issue 102 titled \"GraphQL Field Mapping\" under parent branch \"feature/101-automated-board-sync\"",
+            "match": {
+              "location": "features/step_definitions/sdlc_framework_steps.ts:136"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 515624
+=======
+            "name": "SDLC evaluates Issue 101 with passing Backend and Frontend 100% gates while Sub-Issue 102 has status \"Inner TDD\"",
+>>>>>>> f8ef90fb0829ca26a28ab924e246eb68df7ec958
             "match": {
               "location": "features\\step_definitions\\sdlc_framework_steps.ts:136"
             },
             "result": {
               "status": "passed",
+<<<<<<< HEAD
               "duration": 314900
+=======
+              "duration": 843195
+>>>>>>> 14f27710450201a678fcb1c58e86870d9b97eecc
+>>>>>>> f8ef90fb0829ca26a28ab924e246eb68df7ec958
             }
           },
           {
@@ -161,24 +309,56 @@
             "line": 18,
             "name": "SDLC resolves child branch \"feature/102-graphql-field-mapping\" from base branch \"feature/101-automated-board-sync\"",
             "match": {
+<<<<<<< HEAD
               "location": "features\\step_definitions\\sdlc_framework_steps.ts:148"
             },
             "result": {
               "status": "passed",
               "duration": 152099
+=======
+<<<<<<< HEAD
+              "location": "features/step_definitions/sdlc_framework_steps.ts:148"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 289875
+=======
+              "location": "features/step_definitions/sdlc_framework_steps.ts:232"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 173595
+>>>>>>> 14f27710450201a678fcb1c58e86870d9b97eecc
+>>>>>>> f8ef90fb0829ca26a28ab924e246eb68df7ec958
             }
           },
           {
             "arguments": [],
             "keyword": "When ",
             "line": 19,
+<<<<<<< HEAD
             "name": "SDLC evaluates Issue 101 with passing Backend and Frontend 100% gates while Sub-Issue 102 has status \"Inner TDD\"",
+=======
+<<<<<<< HEAD
+            "name": "SDLC evaluates Issue 101 with passing Backend and Frontend 100% gates while Sub-Issue 102 has status \"Inner TDD\"",
+=======
+            "name": "SDLC evaluates Issue 101 with passing Backend and Frontend 100% gates while Sub-Issue 102 has status \"Done\"",
+>>>>>>> 14f27710450201a678fcb1c58e86870d9b97eecc
+>>>>>>> f8ef90fb0829ca26a28ab924e246eb68df7ec958
             "match": {
               "location": "features\\step_definitions\\sdlc_framework_steps.ts:158"
             },
             "result": {
               "status": "passed",
+<<<<<<< HEAD
               "duration": 1211899
+=======
+<<<<<<< HEAD
+              "duration": 963674
+=======
+              "duration": 151630
+>>>>>>> 14f27710450201a678fcb1c58e86870d9b97eecc
+>>>>>>> f8ef90fb0829ca26a28ab924e246eb68df7ec958
             }
           },
           {
@@ -186,6 +366,7 @@
             "keyword": "Then ",
             "line": 20,
             "name": "SDLC state machine status is \"Inner TDD\" with merge allowed \"false\"",
+<<<<<<< HEAD
             "match": {
               "location": "features\\step_definitions\\sdlc_framework_steps.ts:230"
             },
@@ -218,6 +399,48 @@
             "result": {
               "status": "passed",
               "duration": 129999
+=======
+            "match": {
+<<<<<<< HEAD
+              "location": "features/step_definitions/sdlc_framework_steps.ts:230"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 357289
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "When ",
+            "line": 21,
+            "name": "SDLC evaluates Issue 101 with passing Backend and Frontend 100% gates while Sub-Issue 102 has status \"Done\"",
+            "match": {
+              "location": "features/step_definitions/sdlc_framework_steps.ts:158"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 368813
+            }
+          },
+          {
+            "arguments": [],
+            "keyword": "Then ",
+            "line": 22,
+            "name": "SDLC state machine status is \"Green Gate\" with merge allowed \"true\"",
+            "match": {
+              "location": "features/step_definitions/sdlc_framework_steps.ts:230"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 231258
+=======
+              "location": "features/step_definitions/sdlc_framework_steps.ts:232"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 362499
+>>>>>>> 14f27710450201a678fcb1c58e86870d9b97eecc
+>>>>>>> f8ef90fb0829ca26a28ab924e246eb68df7ec958
             }
           },
           {
@@ -225,7 +448,15 @@
             "hidden": true,
             "result": {
               "status": "passed",
+<<<<<<< HEAD
               "duration": 38000
+=======
+<<<<<<< HEAD
+              "duration": 54658
+=======
+              "duration": 57845
+>>>>>>> 14f27710450201a678fcb1c58e86870d9b97eecc
+>>>>>>> f8ef90fb0829ca26a28ab924e246eb68df7ec958
             }
           },
           {
@@ -233,7 +464,15 @@
             "hidden": true,
             "result": {
               "status": "passed",
+<<<<<<< HEAD
               "duration": 124700
+=======
+<<<<<<< HEAD
+              "duration": 179125
+=======
+              "duration": 192893
+>>>>>>> 14f27710450201a678fcb1c58e86870d9b97eecc
+>>>>>>> f8ef90fb0829ca26a28ab924e246eb68df7ec958
             }
           }
         ],
@@ -277,20 +516,44 @@
             "hidden": true,
             "result": {
               "status": "passed",
+<<<<<<< HEAD
               "duration": 15313699
+=======
+<<<<<<< HEAD
+              "duration": 5545505
+=======
+              "duration": 4765797
+>>>>>>> 14f27710450201a678fcb1c58e86870d9b97eecc
+>>>>>>> f8ef90fb0829ca26a28ab924e246eb68df7ec958
             }
           },
           {
             "arguments": [],
             "keyword": "Given ",
+<<<<<<< HEAD
             "line": 26,
+=======
+<<<<<<< HEAD
+            "line": 26,
+=======
+            "line": 23,
+>>>>>>> 14f27710450201a678fcb1c58e86870d9b97eecc
+>>>>>>> f8ef90fb0829ca26a28ab924e246eb68df7ec958
             "name": "SDLC configuration loaded from \"sdlc.config.json\" with strict 100% thresholds on JaCoCo and Istanbul",
             "match": {
               "location": "features\\step_definitions\\sdlc_framework_steps.ts:58"
             },
             "result": {
               "status": "passed",
+<<<<<<< HEAD
               "duration": 7885099
+=======
+<<<<<<< HEAD
+              "duration": 416798
+=======
+              "duration": 380094
+>>>>>>> 14f27710450201a678fcb1c58e86870d9b97eecc
+>>>>>>> f8ef90fb0829ca26a28ab924e246eb68df7ec958
             }
           },
           {
@@ -299,11 +562,27 @@
             "line": 27,
             "name": "SDLC evaluates previously Done Issue 101 against a failing \"@issue-101\" scenario report",
             "match": {
+<<<<<<< HEAD
               "location": "features\\step_definitions\\sdlc_framework_steps.ts:194"
             },
             "result": {
               "status": "passed",
               "duration": 664199
+=======
+<<<<<<< HEAD
+              "location": "features/step_definitions/sdlc_framework_steps.ts:194"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 633438
+=======
+              "location": "features/step_definitions/sdlc_framework_steps.ts:195"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 636603
+>>>>>>> 14f27710450201a678fcb1c58e86870d9b97eecc
+>>>>>>> f8ef90fb0829ca26a28ab924e246eb68df7ec958
             }
           },
           {
@@ -312,11 +591,27 @@
             "line": 28,
             "name": "SDLC state machine status is \"Regression\" with merge allowed \"false\"",
             "match": {
+<<<<<<< HEAD
               "location": "features\\step_definitions\\sdlc_framework_steps.ts:230"
             },
             "result": {
               "status": "passed",
               "duration": 91100
+=======
+<<<<<<< HEAD
+              "location": "features/step_definitions/sdlc_framework_steps.ts:230"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 107583
+=======
+              "location": "features/step_definitions/sdlc_framework_steps.ts:232"
+            },
+            "result": {
+              "status": "passed",
+              "duration": 104346
+>>>>>>> 14f27710450201a678fcb1c58e86870d9b97eecc
+>>>>>>> f8ef90fb0829ca26a28ab924e246eb68df7ec958
             }
           },
           {
@@ -324,7 +619,15 @@
             "hidden": true,
             "result": {
               "status": "passed",
+<<<<<<< HEAD
               "duration": 17299
+=======
+<<<<<<< HEAD
+              "duration": 52023
+=======
+              "duration": 52894
+>>>>>>> 14f27710450201a678fcb1c58e86870d9b97eecc
+>>>>>>> f8ef90fb0829ca26a28ab924e246eb68df7ec958
             }
           },
           {
@@ -332,7 +635,15 @@
             "hidden": true,
             "result": {
               "status": "passed",
+<<<<<<< HEAD
               "duration": 120299
+=======
+<<<<<<< HEAD
+              "duration": 210297
+=======
+              "duration": 307820
+>>>>>>> 14f27710450201a678fcb1c58e86870d9b97eecc
+>>>>>>> f8ef90fb0829ca26a28ab924e246eb68df7ec958
             }
           }
         ],
