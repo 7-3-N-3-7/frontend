@@ -241,6 +241,10 @@ const UserFeatureAuthorizedContent: React.FC = () => {
 
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
+<<<<<<< HEAD
+=======
+  const [password, setPassword] = useState('');
+>>>>>>> b1c0096d29c8f37d98499ca2e9f3bf68fd6f3f32
   const [role, setRole] = useState<UserRole>('CLIENT');
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
