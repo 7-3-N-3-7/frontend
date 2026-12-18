@@ -24,6 +24,9 @@
  */
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 86abaf9acf6cb2e1c3fdf58bacf13fe7522b0cdf
 import React from "react";
 import { ConfirmActionDialog, ProblemAlert } from "../../core/baseUiCore";
 import type { AppointmentFeatureViewProps } from "./appointmentTypes";
@@ -88,6 +91,7 @@ export {
 } from "./weeklyScheduleUtils";
 
 export { appointmentApi } from "./AppointmentApiService";
+<<<<<<< HEAD
 =======
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -1856,6 +1860,8 @@ export interface AppointmentFeatureViewProps {
 
 const APPOINTMENTS_PAGE_SIZE = 10;
 >>>>>>> b1c0096d29c8f37d98499ca2e9f3bf68fd6f3f32
+=======
+>>>>>>> 86abaf9acf6cb2e1c3fdf58bacf13fe7522b0cdf
 
 export const AppointmentFeatureView: React.FC<AppointmentFeatureViewProps> = ({
   portalMode,
@@ -2038,6 +2044,9 @@ export const AppointmentFeatureView: React.FC<AppointmentFeatureViewProps> = ({
         />
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 86abaf9acf6cb2e1c3fdf58bacf13fe7522b0cdf
         <AppointmentList
           locale={locale}
           copy={copy}
@@ -2087,6 +2096,7 @@ export const AppointmentFeatureView: React.FC<AppointmentFeatureViewProps> = ({
           gitHistoryById={ctrl.gitHistoryById}
           onToggleGitHistory={(id) => void ctrl.handleToggleGitHistory(id)}
         />
+<<<<<<< HEAD
 =======
             <div className="flex flex-col gap-1">
               <label className="text-xs font-semibold text-slate-600">
@@ -2914,6 +2924,8 @@ export const AppointmentFeatureView: React.FC<AppointmentFeatureViewProps> = ({
           </>
         )}
 >>>>>>> b1c0096d29c8f37d98499ca2e9f3bf68fd6f3f32
+=======
+>>>>>>> 86abaf9acf6cb2e1c3fdf58bacf13fe7522b0cdf
       </div>
     </div>
   );
