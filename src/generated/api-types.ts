@@ -1,6 +1,6 @@
 /* eslint-disable */
 // Auto-generated from Spring Boot OpenAPI (springdoc-openapi). Do not edit manually.
-// @openapi-sha256: 52ef9d1fc932c719722bd98b55018cbbd6fbb6372423621d88159a024e89ce29
+// @openapi-sha256: 4eb9e593b848ddc00fd735c62dbe2285cf5fe174db7a5d6efa092eb096de60b5
 export type paths = {
     "/api/users": {
         parameters: {
@@ -2034,7 +2034,6 @@ export type components = {
         UserDto: {
             /** Format: uuid */
             id?: string;
-            password: string;
             /** @enum {string} */
             role: "CLIENT" | "THERAPIST" | "ADMIN";
             username: string;

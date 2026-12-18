@@ -31,7 +31,6 @@ export async function ensureRegisteredUser(
       username: scoped,
       fullName,
       email: uniqueEmail,
-      password: "SecurePassword123!",
       role,
     })
     .post("/api/backend/users");
@@ -243,13 +242,12 @@ Given(
 );
 
 When(
-  "registering a new user account with username {string}, full name {string}, email {string}, password {string}, and role {string}",
+  "registering a new user account with username {string}, full name {string}, email {string}, and role {string}",
   async function (
     this: FrontendBddWorld,
     username: string,
     fullName: string,
     email: string,
-    password: string,
     role: string
   ) {
     const existing = this.usersByLogicalName.get(username);
@@ -260,7 +258,6 @@ When(
         username: targetUsername,
         fullName,
         email,
-        password,
         role,
       })
       .post("/api/backend/users");

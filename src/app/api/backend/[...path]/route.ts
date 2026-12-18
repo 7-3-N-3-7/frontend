@@ -3,6 +3,7 @@ import { getToken } from 'next-auth/jwt';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/app/api/auth/[...nextauth]/route';
 import { sessionCookieName } from '@/lib/auth-cookies';
+import { signBffAuthHeaders, stripPasswordFromUserBody } from '@/core/bffHmac';
 
 function resolveBackendUrl(): string {
   return process.env.BACKEND_INTERNAL_URL || 'http://localhost:8081';
@@ -73,7 +74,7 @@ async function proxyRequest(
       : Array.isArray(token?.roles) && token.roles.length > 0
       ? token.roles
       : rawRolesHeader
-      ? rawRolesHeader.split(',').map((s) => s.trim()).filter(Boolean)
+      ? rawRolesHeader.split(',').map((s: string) => s.trim()).filter(Boolean)
       : [];
 
   if (userUuid) headers['X-Auth-User-Uuid'] = String(userUuid);
@@ -81,6 +82,20 @@ async function proxyRequest(
   if (fullName) headers['X-Auth-Full-Name'] = String(fullName);
   if (email) headers['X-Auth-Email'] = String(email);
   if (roles.length > 0) headers['X-Auth-Roles'] = roles.join(',');
+
+  if (userUuid || username || fullName || email || roles.length > 0) {
+    const hmacHeaders = signBffAuthHeaders({
+      userUuid: headers['X-Auth-User-Uuid'],
+      username: headers['X-Auth-Username'],
+      fullName: headers['X-Auth-Full-Name'],
+      email: headers['X-Auth-Email'],
+      roles: headers['X-Auth-Roles'],
+    });
+    if (hmacHeaders) {
+      headers['X-Auth-Timestamp'] = hmacHeaders['X-Auth-Timestamp'];
+      headers['X-Auth-Signature'] = hmacHeaders['X-Auth-Signature'];
+    }
+  }
 
   let body: string | undefined = undefined;
   if (req.method !== 'GET' && req.method !== 'HEAD') {
@@ -142,11 +157,16 @@ async function proxyRequest(
     }
   }
 
+  const isUserMutationPath =
+    (req.method === 'POST' && targetPath === 'users') ||
+    ((req.method === 'PUT' || req.method === 'PATCH') && /^users\/[^/]+$/.test(targetPath));
+  const forwardBody = isUserMutationPath ? stripPasswordFromUserBody(body) : body;
+
   try {
     let backendRes = await fetch(targetUrl, {
       method: req.method,
       headers,
-      body: body && body.length > 0 ? body : undefined,
+      body: forwardBody && forwardBody.length > 0 ? forwardBody : undefined,
       cache: 'no-store',
     });
 
@@ -158,7 +178,7 @@ async function proxyRequest(
       backendRes = await fetch(targetUrl, {
         method: req.method,
         headers: retryHeaders,
-        body: body && body.length > 0 ? body : undefined,
+        body: forwardBody && forwardBody.length > 0 ? forwardBody : undefined,
         cache: 'no-store',
       });
     }
@@ -247,10 +267,10 @@ async function proxyRequest(
             // Preserve raw response if non-JSON
           }
         }
-        if (userPayload?.username && userPayload?.password) {
+        if (userPayload?.username) {
           await syncKeycloakUserCreate(
             String(userPayload.username),
-            String(userPayload.password),
+            userPayload.password ? String(userPayload.password) : undefined,
             String(userPayload.role || 'CLIENT'),
             cleanEmail || undefined
           );
@@ -467,7 +487,7 @@ function mapUserRoleToKeycloakRoles(role: string): string[] {
 
 async function syncKeycloakUserCreate(
   username: string,
-  password: string,
+  password: string | undefined,
   role: string,
   email?: string
 ): Promise<void> {
@@ -488,14 +508,20 @@ async function syncKeycloakUserCreate(
         email: resolvedEmail,
         enabled: true,
         emailVerified: true,
-        requiredActions: [],
-        credentials: [
-          {
-            type: 'password',
-            value: password,
-            temporary: false,
-          },
-        ],
+        ...(password
+          ? {
+              requiredActions: [],
+              credentials: [
+                {
+                  type: 'password',
+                  value: password,
+                  temporary: false,
+                },
+              ],
+            }
+          : {
+              requiredActions: ['UPDATE_PASSWORD'],
+            }),
       }),
     });
 

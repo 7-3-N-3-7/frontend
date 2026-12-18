@@ -107,6 +107,25 @@ export function filterPcl5ClientOptions(
   return result;
 }
 
+export function formatPcl5ClientLabel(
+  client: Pick<ClientPickerOption, 'fullName' | 'email'>
+): string {
+  const trimmedEmail = client.email?.trim();
+  return trimmedEmail ? `${client.fullName} (${trimmedEmail})` : client.fullName;
+}
+
+export function filterPcl5ClientsByQuery(
+  clients: readonly ClientPickerOption[],
+  query: string
+): ClientPickerOption[] {
+  const needle = query.trim().toLowerCase();
+  if (!needle) return [...clients];
+  return clients.filter((client) => {
+    const haystack = `${client.fullName} ${client.email ?? ''}`.toLowerCase();
+    return haystack.includes(needle);
+  });
+}
+
 export interface Pcl5ClusterMeta {
   readonly id: 'B' | 'C' | 'D' | 'E';
   readonly startIndex: number;
@@ -363,6 +382,8 @@ interface PsychotraumaCopy {
   switchToManualBtn: string;
   switchToWizardBtn: string;
   clientPickerLabel: string;
+  clientSearchPlaceholder: string;
+  noClientMatchesOption: string;
   selectClientPlaceholder: string;
   manualClientOption: string;
   backToClientListBtn: string;
@@ -397,6 +418,8 @@ const PSYCHOTRAUMA_COPY: Record<SupportedUiLocale, PsychotraumaCopy> = {
     switchToManualBtn: 'Indtast samlet score manuelt',
     switchToWizardBtn: 'Brug 20-punkt spørgeskema',
     clientPickerLabel: 'Klient',
+    clientSearchPlaceholder: 'Søg klient på navn eller e-mail...',
+    noClientMatchesOption: 'Ingen klienter matcher søgningen',
     selectClientPlaceholder: '-- Vælg klient --',
     manualClientOption: 'Indtast klient-ID manuelt',
     backToClientListBtn: 'Vælg fra liste',
@@ -431,6 +454,8 @@ const PSYCHOTRAUMA_COPY: Record<SupportedUiLocale, PsychotraumaCopy> = {
     switchToManualBtn: 'Enter total score manually',
     switchToWizardBtn: 'Use 20-item questionnaire',
     clientPickerLabel: 'Client',
+    clientSearchPlaceholder: 'Search client by name or email...',
+    noClientMatchesOption: 'No clients match your search',
     selectClientPlaceholder: '-- Select client --',
     manualClientOption: 'Enter client ID manually',
     backToClientListBtn: 'Pick from list',
@@ -465,6 +490,8 @@ const PSYCHOTRAUMA_COPY: Record<SupportedUiLocale, PsychotraumaCopy> = {
     switchToManualBtn: 'Saisir le score manuellement',
     switchToWizardBtn: 'Utiliser le questionnaire (20 questions)',
     clientPickerLabel: 'Client',
+    clientSearchPlaceholder: 'Rechercher un client par nom ou e-mail...',
+    noClientMatchesOption: 'Aucun client ne correspond à la recherche',
     selectClientPlaceholder: '-- Choisir un client --',
     manualClientOption: 'Saisir l’ID client manuellement',
     backToClientListBtn: 'Choisir dans la liste',
@@ -499,6 +526,8 @@ const PSYCHOTRAUMA_COPY: Record<SupportedUiLocale, PsychotraumaCopy> = {
     switchToManualBtn: 'Introducir puntuación manual',
     switchToWizardBtn: 'Usar cuestionario de 20 ítems',
     clientPickerLabel: 'Cliente',
+    clientSearchPlaceholder: 'Buscar cliente por nombre o correo...',
+    noClientMatchesOption: 'Ningún cliente coincide con la búsqueda',
     selectClientPlaceholder: '-- Seleccionar cliente --',
     manualClientOption: 'Introducir ID manualmente',
     backToClientListBtn: 'Elegir de la lista',
@@ -533,6 +562,8 @@ const PSYCHOTRAUMA_COPY: Record<SupportedUiLocale, PsychotraumaCopy> = {
     switchToManualBtn: 'Gesamtwert manuell eingeben',
     switchToWizardBtn: '20-Punkte-Fragebogen nutzen',
     clientPickerLabel: 'Klient',
+    clientSearchPlaceholder: 'Klient nach Name oder E-Mail suchen...',
+    noClientMatchesOption: 'Keine Klienten entsprechen der Suche',
     selectClientPlaceholder: '-- Klient auswählen --',
     manualClientOption: 'Klient-ID manuell eingeben',
     backToClientListBtn: 'Aus Liste wählen',
@@ -613,6 +644,7 @@ export const PsychotraumatologyFeatureView: React.FC<
     useBaseCrud(psychotraumatologyService);
 
   const [clientOptions, setClientOptions] = useState<ClientPickerOption[]>([]);
+  const [clientSearch, setClientSearch] = useState('');
   const [useManualClientId, setUseManualClientId] = useState(false);
   const [clientUuid, setClientUuid] = useState('');
   const [testType, setTestType] = useState('PCL-5');
@@ -648,6 +680,7 @@ export const PsychotraumatologyFeatureView: React.FC<
     : computedScore;
 
   const effectiveClientUuid = isClientSelfView ? auth?.user.id ?? '' : clientUuid;
+  const filteredClientOptions = filterPcl5ClientsByQuery(clientOptions, clientSearch);
   const visibleTests =
     isClientSelfView && auth
       ? tests.filter((t) => !t.clientUuid || t.clientUuid === auth.user.id)
@@ -707,6 +740,7 @@ export const PsychotraumatologyFeatureView: React.FC<
     if (created) {
       if (!isClientSelfView) {
         setClientUuid('');
+        setClientSearch('');
       }
       setManualScore('');
       setAnswers({});
@@ -762,6 +796,15 @@ export const PsychotraumatologyFeatureView: React.FC<
                   >
                     {copy.clientPickerLabel}
                   </label>
+                  <input
+                    type="search"
+                    data-testid="search-pcl5-client"
+                    aria-label={copy.clientSearchPlaceholder}
+                    placeholder={copy.clientSearchPlaceholder}
+                    value={clientSearch}
+                    onChange={(e) => setClientSearch(e.target.value)}
+                    className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-teal-600 focus:outline-none"
+                  />
                   <select
                     id="pcl5-client-select"
                     data-testid="select-pcl5-client"
@@ -777,19 +820,29 @@ export const PsychotraumatologyFeatureView: React.FC<
                     className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-teal-600 focus:outline-none"
                   >
                     <option value="">{copy.selectClientPlaceholder}</option>
-                    {clientOptions.map((client) => {
+                    {filteredClientOptions.map((client) => {
                       const val = client.userId || client.id;
-                      const label = client.email
-                        ? `${client.fullName} (${client.email})`
-                        : client.fullName;
                       return (
                         <option key={client.id} value={val}>
-                          {label}
+                          {formatPcl5ClientLabel(client)}
                         </option>
                       );
                     })}
+                    {filteredClientOptions.length === 0 && (
+                      <option value="" disabled>
+                        {copy.noClientMatchesOption}
+                      </option>
+                    )}
                     <option value="__manual__">{copy.manualClientOption}</option>
                   </select>
+                  {filteredClientOptions.length === 0 && (
+                    <p
+                      data-testid="pcl5-client-search-empty"
+                      className="text-xs text-amber-700"
+                    >
+                      {copy.noClientMatchesOption}
+                    </p>
+                  )}
                 </>
               ) : (
                 <>
