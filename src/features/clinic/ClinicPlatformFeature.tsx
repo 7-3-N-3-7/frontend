@@ -406,6 +406,25 @@ export function formatServiceNameWithDuration(
   return trimmed ? `${trimmed} (${durationMinutes} min)` : `${durationMinutes} min`;
 }
 
+export function formatClinicClientLabel(
+  client: Pick<ClientProfileDto, "fullName" | "email">
+): string {
+  const trimmedEmail = client.email?.trim();
+  return trimmedEmail ? `${client.fullName} (${trimmedEmail})` : client.fullName;
+}
+
+export function filterClinicClientsByQuery(
+  clients: readonly ClientProfileDto[],
+  query: string
+): ClientProfileDto[] {
+  const needle = query.trim().toLowerCase();
+  if (!needle) return [...clients];
+  return clients.filter((client) => {
+    const haystack = `${client.fullName} ${client.email ?? ""} ${client.phone ?? ""}`.toLowerCase();
+    return haystack.includes(needle);
+  });
+}
+
 /**
  * Filtrerer lækkede behandler-/BDD-testprofiler og brugeren selv fra klientlister
  * samt deduplikerer på både id og normaliseret fulde navn.
@@ -628,6 +647,8 @@ interface ClinicInnerCopy {
   pendingHandshakeAlertTitle: string;
   pendingHandshakeAlertDesc: string;
   openClinicCvrBtn: string;
+  clientSearchPlaceholder: string;
+  noClientMatchesText: string;
 }
 
 const CLINIC_INNER_COPY: Record<SupportedUiLocale, ClinicInnerCopy> = {
@@ -720,6 +741,8 @@ const CLINIC_INNER_COPY: Record<SupportedUiLocale, ClinicInnerCopy> = {
     pendingHandshakeAlertTitle: "Afventende samtykkeanmodninger",
     pendingHandshakeAlertDesc: "nye klientanmodninger afventer din godkendelse.",
     openClinicCvrBtn: "Gå til godkendelse",
+    clientSearchPlaceholder: "Søg klient på navn, e-mail eller telefon...",
+    noClientMatchesText: "Ingen klienter matcher søgningen.",
   },
   en: {
     clientsBadge: "Client Registry",
@@ -809,6 +832,8 @@ const CLINIC_INNER_COPY: Record<SupportedUiLocale, ClinicInnerCopy> = {
     pendingHandshakeAlertTitle: "Pending consent requests",
     pendingHandshakeAlertDesc: "new client requests awaiting your approval.",
     openClinicCvrBtn: "Review requests",
+    clientSearchPlaceholder: "Search client by name, email, or phone...",
+    noClientMatchesText: "No clients match your search.",
   },
   fr: {
     clientsBadge: "Registre des Clients",
@@ -898,6 +923,8 @@ const CLINIC_INNER_COPY: Record<SupportedUiLocale, ClinicInnerCopy> = {
     pendingHandshakeAlertTitle: "Demandes de consentement en attente",
     pendingHandshakeAlertDesc: "nouvelles demandes clients à approuver.",
     openClinicCvrBtn: "Examiner les demandes",
+    clientSearchPlaceholder: "Rechercher un client par nom, e-mail ou téléphone...",
+    noClientMatchesText: "Aucun client ne correspond à la recherche.",
   },
   es: {
     clientsBadge: "Registro de Clientes",
@@ -987,6 +1014,8 @@ const CLINIC_INNER_COPY: Record<SupportedUiLocale, ClinicInnerCopy> = {
     pendingHandshakeAlertTitle: "Solicitudes de consentimiento pendientes",
     pendingHandshakeAlertDesc: "nuevas solicitudes de clientes pendientes de aprobación.",
     openClinicCvrBtn: "Revisar solicitudes",
+    clientSearchPlaceholder: "Buscar cliente por nombre, correo o teléfono...",
+    noClientMatchesText: "Ningún cliente coincide con la búsqueda.",
   },
   de: {
     clientsBadge: "Klientenregister",
@@ -1077,6 +1106,8 @@ const CLINIC_INNER_COPY: Record<SupportedUiLocale, ClinicInnerCopy> = {
     pendingHandshakeAlertTitle: "Offene Einwilligungsanfragen",
     pendingHandshakeAlertDesc: "neue Klientenanfragen warten auf Ihre Freigabe.",
     openClinicCvrBtn: "Anfragen prüfen",
+    clientSearchPlaceholder: "Klient nach Name, E-Mail oder Telefon suchen...",
+    noClientMatchesText: "Keine Klienten entsprechen der Suche.",
   },
 };
 
@@ -1089,6 +1120,7 @@ export const ClinicPlatformFeatureView: React.FC = () => {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [clientSearch, setClientSearch] = useState("");
   const [page, setPage] = useState(1);
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
 
@@ -1101,9 +1133,14 @@ export const ClinicPlatformFeatureView: React.FC = () => {
     [items, auth?.user.id, auth?.user.email]
   );
 
-  const totalPages = Math.max(1, Math.ceil(filteredItems.length / CLINIC_PAGE_SIZE));
+  const searchedItems = useMemo(
+    () => filterClinicClientsByQuery(filteredItems, clientSearch),
+    [filteredItems, clientSearch]
+  );
+
+  const totalPages = Math.max(1, Math.ceil(searchedItems.length / CLINIC_PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
-  const visibleItems = filteredItems.slice(
+  const visibleItems = searchedItems.slice(
     (safePage - 1) * CLINIC_PAGE_SIZE,
     safePage * CLINIC_PAGE_SIZE
   );
@@ -1221,6 +1258,32 @@ export const ClinicPlatformFeatureView: React.FC = () => {
         </p>
       )}
 
+      {filteredItems.length > 0 && (
+        <div className="flex items-center gap-2">
+          <input
+            type="search"
+            data-testid="search-clinic-clients"
+            aria-label={copy.clientSearchPlaceholder}
+            placeholder={copy.clientSearchPlaceholder}
+            value={clientSearch}
+            onChange={(e) => {
+              setClientSearch(e.target.value);
+              setPage(1);
+            }}
+            className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+          />
+        </div>
+      )}
+
+      {filteredItems.length > 0 && searchedItems.length === 0 && (
+        <p
+          data-testid="clinic-client-search-empty"
+          className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-4 text-center text-sm text-slate-600"
+        >
+          {copy.noClientMatchesText}
+        </p>
+      )}
+
       <ul className="list-none space-y-2.5 pl-0" style={{ paddingLeft: 0 }} data-testid="clinic-client-list">
         {visibleItems.map((item) => (
           <li
@@ -1232,7 +1295,10 @@ export const ClinicPlatformFeatureView: React.FC = () => {
                 {(item.fullName || "?").trim().charAt(0).toUpperCase()}
               </div>
               <div className="min-w-0">
-                <div className="text-sm font-semibold text-slate-900 truncate">
+                <div
+                  className="text-sm font-semibold text-slate-900 truncate"
+                  title={formatClinicClientLabel(item)}
+                >
                   <strong>{item.fullName}</strong>
                   {item.email ? (
                     <>
@@ -1262,7 +1328,7 @@ export const ClinicPlatformFeatureView: React.FC = () => {
         ))}
       </ul>
 
-      {filteredItems.length > CLINIC_PAGE_SIZE && (
+      {searchedItems.length > CLINIC_PAGE_SIZE && (
         <div
           className="flex items-center justify-between gap-2 pt-2"
           data-testid="clinic-clients-pagination"

@@ -5,6 +5,8 @@ import {
   PsychotraumatologyFeatureView,
   calculatePcl5Severity,
   filterPcl5ClientOptions,
+  filterPcl5ClientsByQuery,
+  formatPcl5ClientLabel,
   localizePcl5Severity,
   normalizeUtcTimestamp,
   PCL5_CLUSTERS,
@@ -290,6 +292,39 @@ describe("PsychotraumatologyFeature Vertical Slice", () => {
     expect(pickerHtml).not.toContain("Dr. Maja Lindholm");
     expect(pickerHtml).not.toContain("sofie_terapeut");
     expect(pickerHtml).not.toContain("anders+dup@sand.dk");
+
+    // Enriched label & search filter by email, name, and empty result state
+    expect(formatPcl5ClientLabel({ fullName: "Anders Sand", email: "anders@sand.dk" })).toBe(
+      "Anders Sand (anders@sand.dk)"
+    );
+    expect(formatPcl5ClientLabel({ fullName: "Maria Hansen", email: "   " })).toBe("Maria Hansen");
+    expect(
+      filterPcl5ClientsByQuery(
+        [
+          { id: "1", fullName: "Anders Sand", email: "anders@sand.dk" },
+          { id: "2", fullName: "Maria Hansen" },
+        ],
+        "sand.dk"
+      )
+    ).toHaveLength(1);
+
+    const searchInput = screen.getByTestId("search-pcl5-client");
+    fireEvent.change(searchInput, { target: { value: "anders@sand.dk" } });
+    expect(screen.getByTestId("select-pcl5-client").innerHTML).toContain(
+      "Anders Sand (anders@sand.dk)"
+    );
+    expect(screen.getByTestId("select-pcl5-client").innerHTML).not.toContain("Maria Hansen");
+
+    fireEvent.change(searchInput, { target: { value: "maria" } });
+    expect(screen.getByTestId("select-pcl5-client").innerHTML).toContain("Maria Hansen");
+    expect(screen.getByTestId("select-pcl5-client").innerHTML).not.toContain("Anders Sand");
+
+    fireEvent.change(searchInput, { target: { value: "ingen-matcher-xyz" } });
+    expect(screen.getByTestId("pcl5-client-search-empty")).toBeDefined();
+    expect(screen.getByTestId("select-pcl5-client").innerHTML).not.toContain("Anders Sand");
+
+    fireEvent.change(searchInput, { target: { value: "" } });
+    expect(screen.queryByTestId("pcl5-client-search-empty")).toBeNull();
 
     fireEvent.change(screen.getByTestId("select-pcl5-client"), {
       target: { value: "c-real-1" },

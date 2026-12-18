@@ -18,6 +18,8 @@ import {
   normalizeDirectoryProvider,
   normalizeDirectoryService,
   filterAppointments,
+  filterBookingClients,
+  formatBookingClientLabel,
   roundTo5Min,
   timeToMinutes,
   minutesToTime,
@@ -2791,6 +2793,100 @@ describe("AppointmentFeature Trin 1 UI (Timefold AI, Reschedule, JGit, Filters &
     fireEvent.click(screen.getByTestId("slot-pill-0"));
     expect((screen.getByTestId("input-endTime") as HTMLInputElement).value).toBe("2026-12-10T11:00");
     noSrvCli.unmount();
+  });
+
+  it("enriches provider booking client dropdown labels and filters clients by name or email including empty state", async () => {
+    expect(formatBookingClientLabel({ fullName: "Anders Sand", email: "anders.nord@sand.dk" })).toBe(
+      "Anders Sand (anders.nord@sand.dk)"
+    );
+    expect(formatBookingClientLabel({ fullName: "Maria Hansen", email: "  " })).toBe("Maria Hansen");
+    expect(
+      filterBookingClients(
+        [
+          { userId: "c-1", fullName: "Anders Sand", email: "anders.nord@sand.dk" },
+          { userId: "c-2", fullName: "Maria Hansen" },
+        ],
+        ""
+      )
+    ).toHaveLength(2);
+
+    const provUuid = "11111111-1111-4111-8111-111111111111";
+    global.fetch = vi.fn().mockImplementation(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes("/api/backend/clinic/clients")) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => [
+            { userId: "c-nord", fullName: "Anders Sand", email: "anders.nord@sand.dk" },
+            { userId: "c-syd", fullName: "Anders Sand", email: "anders.syd@sand.dk" },
+            { userId: "c-maria", fullName: "Maria Hansen" },
+          ],
+        };
+      }
+      if (url.includes("/api/backend/clinic/directory")) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            providers: [{ id: "p-1", userUuid: provUuid, displayName: "Dr. Bo Jensen" }],
+            services: [],
+          }),
+        };
+      }
+      if (url.includes("/api/backend/clinic/services")) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => [{ id: "svc-1", name: "Samtale", durationMinutes: 50 }],
+        };
+      }
+      if (url.includes("/api/backend/appointments/timefold-slots")) {
+        return { ok: true, status: 200, json: async () => ({ feasible: true, slots: [] }) };
+      }
+      return { ok: true, status: 200, json: async () => [] };
+    });
+
+    render(
+      <AuthProvider
+        user={{
+          id: provUuid,
+          name: "Dr. Bo Jensen",
+          email: "bo@klinik.dk",
+          roles: ["PROVIDER"],
+        }}
+      >
+        <AppointmentFeatureView portalMode="provider" />
+      </AuthProvider>
+    );
+
+    await waitFor(() => {
+      const select = screen.getByTestId("select-booking-client");
+      expect(select.innerHTML).toContain("Anders Sand (anders.nord@sand.dk)");
+      expect(select.innerHTML).toContain("Anders Sand (anders.syd@sand.dk)");
+      expect(select.innerHTML).toContain("Maria Hansen");
+    });
+
+    const searchInput = screen.getByTestId("search-booking-client");
+    fireEvent.change(searchInput, { target: { value: "anders.syd@sand.dk" } });
+    expect(screen.getByTestId("select-booking-client").innerHTML).toContain(
+      "Anders Sand (anders.syd@sand.dk)"
+    );
+    expect(screen.getByTestId("select-booking-client").innerHTML).not.toContain(
+      "anders.nord@sand.dk"
+    );
+
+    fireEvent.change(searchInput, { target: { value: "maria" } });
+    expect(screen.getByTestId("select-booking-client").innerHTML).toContain("Maria Hansen");
+    expect(screen.getByTestId("select-booking-client").innerHTML).not.toContain("Anders Sand");
+
+    fireEvent.change(searchInput, { target: { value: "ingen-matcher-xyz" } });
+    expect(screen.getByTestId("booking-client-search-empty")).toBeDefined();
+
+    fireEvent.change(searchInput, { target: { value: "" } });
+    expect(screen.queryByTestId("booking-client-search-empty")).toBeNull();
+    fireEvent.change(screen.getByTestId("select-booking-client"), { target: { value: "c-syd" } });
+    expect((screen.getByTestId("input-clientName") as HTMLInputElement).value).toBe("Anders Sand");
   });
 });
 

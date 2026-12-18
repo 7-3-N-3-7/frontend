@@ -37,11 +37,10 @@ describe("UserFeature Vertical Slice", () => {
       expect(screen.getByText("anders_sand")).toBeDefined();
     });
 
+    expect(screen.queryByTestId("input-password")).toBeNull();
+
     fireEvent.change(screen.getByTestId("input-username"), {
       target: { value: "bo_jensen" },
-    });
-    fireEvent.change(screen.getByTestId("input-password"), {
-      target: { value: "Secret123!" },
     });
     fireEvent.change(screen.getByTestId("select-role"), {
       target: { value: "THERAPIST" },
@@ -62,6 +61,11 @@ describe("UserFeature Vertical Slice", () => {
     await waitFor(() => {
       expect(screen.getByText("bo_jensen")).toBeDefined();
     });
+
+    const createCallInit = fetchMock.mock.calls[1]?.[1] as RequestInit | undefined;
+    const sentPayload = JSON.parse(String(createCallInit?.body || "{}")) as Record<string, unknown>;
+    expect(sentPayload).toEqual({ username: "bo_jensen", role: "THERAPIST" });
+    expect(sentPayload).not.toHaveProperty("password");
 
     fetchMock.mockResolvedValueOnce({
       ok: true,
@@ -237,13 +241,14 @@ describe("UserFeature Vertical Slice", () => {
 
     fireEvent.change(screen.getByTestId("input-username"), { target: { value: "mail_user" } });
     fireEvent.change(screen.getByTestId("input-email"), { target: { value: "mail@klinik.dk" } });
-    fireEvent.change(screen.getByTestId("input-password"), { target: { value: "Secret123!" } });
     fireEvent.change(screen.getByTestId("select-role"), { target: { value: "THERAPIST" } });
     fireEvent.click(screen.getByTestId("submit-user"));
 
     await waitFor(() => {
       expect(screen.getByText("(mail@klinik.dk)")).toBeDefined();
     });
+    const mailPostInit = fetchMock.mock.calls[1]?.[1] as RequestInit | undefined;
+    expect(JSON.parse(String(mailPostInit?.body || "{}"))).not.toHaveProperty("password");
     firstRender.unmount();
 
     // Cover English empty state branch

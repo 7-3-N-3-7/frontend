@@ -758,7 +758,6 @@ When(
     const scoped = this.scopedUsername(logicalName);
 
     await page.getByTestId("input-username").fill(scoped);
-    await page.getByTestId("input-password").fill("SecurePassword123!");
     await fillOrSelect(page.getByTestId("select-role"), role);
     await page.getByTestId("submit-user").click();
 

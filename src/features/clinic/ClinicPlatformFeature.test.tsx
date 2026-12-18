@@ -18,6 +18,8 @@ import {
   formatServiceNameWithDuration,
   hasServiceDurationSuffix,
   filterAndDeduplicateClinicClients,
+  filterClinicClientsByQuery,
+  formatClinicClientLabel,
   mapMeToAuthenticatedUser,
   resolvePortalShellConfig,
 } from "./ClinicPlatformFeature";
@@ -2012,5 +2014,55 @@ describe("ClinicPlatformFeature Vertical Slice", () => {
     fireEvent.click(screen.getByText("Book ny session"));
     await waitFor(() => expect(cliCta.container.textContent).toBeTruthy());
     cliCta.unmount();
+  });
+
+  it("enriches clinic client labels with email fallback and filters client registry by name or email", async () => {
+    expect(formatClinicClientLabel({ fullName: "Anders Sand", email: "anders@sand.dk" })).toBe(
+      "Anders Sand (anders@sand.dk)"
+    );
+    expect(formatClinicClientLabel({ fullName: "Maria Hansen", email: "" })).toBe("Maria Hansen");
+    expect(
+      filterClinicClientsByQuery(
+        [
+          { id: "c-a", fullName: "Anders Sand", email: "anders@sand.dk", phone: "+45 11111111" },
+          { id: "c-b", fullName: "Maria Hansen", email: "" },
+        ],
+        ""
+      )
+    ).toHaveLength(2);
+
+    global.fetch = vi.fn().mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: async () => [
+        { id: "c-1", fullName: "Anders Sand", email: "anders.nord@sand.dk", phone: "+45 12345678" },
+        { id: "c-2", fullName: "Maria Hansen" },
+      ],
+    });
+
+    render(<ClinicPlatformFeatureView />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId("search-clinic-clients")).toBeDefined();
+      expect(screen.getByText("(anders.nord@sand.dk)")).toBeDefined();
+      expect(screen.getByText("Maria Hansen")).toBeDefined();
+    });
+
+    const searchInput = screen.getByTestId("search-clinic-clients");
+    fireEvent.change(searchInput, { target: { value: "anders.nord@sand.dk" } });
+    expect(screen.getByText("Anders Sand")).toBeDefined();
+    expect(screen.queryByText("Maria Hansen")).toBeNull();
+
+    fireEvent.change(searchInput, { target: { value: "maria" } });
+    expect(screen.getByText("Maria Hansen")).toBeDefined();
+    expect(screen.queryByText("Anders Sand")).toBeNull();
+
+    fireEvent.change(searchInput, { target: { value: "no-matching-client-xyz" } });
+    expect(screen.getByTestId("clinic-client-search-empty")).toBeDefined();
+    expect(screen.queryByText("Maria Hansen")).toBeNull();
+
+    fireEvent.change(searchInput, { target: { value: "" } });
+    expect(screen.queryByTestId("clinic-client-search-empty")).toBeNull();
+    expect(screen.getByText("Anders Sand")).toBeDefined();
   });
 });

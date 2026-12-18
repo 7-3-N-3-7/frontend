@@ -126,8 +126,6 @@ interface UserCopy {
   heading: string;
   usernameLabel: string;
   usernamePlaceholder: string;
-  passwordLabel: string;
-  passwordPlaceholder: string;
   roleLabel: string;
   createUserBtn: string;
   loadingText: string;
@@ -148,8 +146,6 @@ const USER_COPY: Record<SupportedUiLocale, UserCopy> = {
     heading: 'Brugere & Roller',
     usernameLabel: 'Brugernavn',
     usernamePlaceholder: 'Brugernavn',
-    passwordLabel: 'Adgangskode',
-    passwordPlaceholder: 'Adgangskode',
     roleLabel: 'Rolle',
     createUserBtn: 'Opret Bruger',
     loadingText: 'Indlæser...',
@@ -168,8 +164,6 @@ const USER_COPY: Record<SupportedUiLocale, UserCopy> = {
     heading: 'Users & Roles',
     usernameLabel: 'Username',
     usernamePlaceholder: 'Username',
-    passwordLabel: 'Password',
-    passwordPlaceholder: 'Password',
     roleLabel: 'Role',
     createUserBtn: 'Create User',
     loadingText: 'Loading...',
@@ -188,8 +182,6 @@ const USER_COPY: Record<SupportedUiLocale, UserCopy> = {
     heading: 'Utilisateurs & Rôles',
     usernameLabel: "Nom d'utilisateur",
     usernamePlaceholder: "Nom d'utilisateur",
-    passwordLabel: 'Mot de passe',
-    passwordPlaceholder: 'Mot de passe',
     roleLabel: 'Rôle',
     createUserBtn: 'Créer un Utilisateur',
     loadingText: 'Chargement...',
@@ -208,8 +200,6 @@ const USER_COPY: Record<SupportedUiLocale, UserCopy> = {
     heading: 'Usuarios y Roles',
     usernameLabel: 'Nombre de usuario',
     usernamePlaceholder: 'Nombre de usuario',
-    passwordLabel: 'Contraseña',
-    passwordPlaceholder: 'Contraseña',
     roleLabel: 'Rol',
     createUserBtn: 'Crear Usuario',
     loadingText: 'Cargando...',
@@ -228,8 +218,6 @@ const USER_COPY: Record<SupportedUiLocale, UserCopy> = {
     heading: 'Benutzer & Rollen',
     usernameLabel: 'Benutzername',
     usernamePlaceholder: 'Benutzername',
-    passwordLabel: 'Passwort',
-    passwordPlaceholder: 'Passwort',
     roleLabel: 'Rolle',
     createUserBtn: 'Benutzer erstellen',
     loadingText: 'Wird geladen...',
@@ -253,7 +241,6 @@ const UserFeatureAuthorizedContent: React.FC = () => {
 
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
   const [role, setRole] = useState<UserRole>('CLIENT');
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -278,14 +265,12 @@ const UserFeatureAuthorizedContent: React.FC = () => {
     const trimmedEmail = email.trim();
     const created = await createItem({
       username,
-      password,
       role,
       ...(trimmedEmail ? { email: trimmedEmail } : {}),
     });
     if (created) {
       setUsername('');
       setEmail('');
-      setPassword('');
       setRole('CLIENT');
     }
   };
@@ -327,7 +312,7 @@ const UserFeatureAuthorizedContent: React.FC = () => {
       <form
         onSubmit={handleSubmit}
         data-testid="user-form"
-        className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5 items-end"
+        className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 items-end"
       >
         <div className="flex flex-col gap-1">
           <label
@@ -359,23 +344,6 @@ const UserFeatureAuthorizedContent: React.FC = () => {
             placeholder="navn@klinik.dk"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="min-h-11 rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-teal-600 focus:outline-none"
-          />
-        </div>
-        <div className="flex flex-col gap-1">
-          <label
-            htmlFor="user-password-input"
-            className="text-xs font-semibold text-slate-600"
-          >
-            {copy.passwordLabel}
-          </label>
-          <input
-            id="user-password-input"
-            data-testid="input-password"
-            type="password"
-            placeholder={copy.passwordPlaceholder}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
             className="min-h-11 rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-teal-600 focus:outline-none"
           />
         </div>
