@@ -1,0 +1,14 @@
+{
+  "name": "@edujournal/feature-user",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/UserFeature.tsx"
+  },
+  "dependencies": {
+    "@edujournal/contracts": "*",
+    "@edujournal/core": "*",
+    "@edujournal/feature-i18n": "*"
+  }
+}

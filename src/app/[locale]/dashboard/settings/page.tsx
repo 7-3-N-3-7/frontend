@@ -9,8 +9,8 @@
 
 import React from "react";
 import { useParams } from "next/navigation";
-import { ProfileSettingsWorkspace } from "@/features/clinic/ClinicPlatformFeature";
-import { useI18nCache } from "@/features/i18n/I18nFeature";
+import { ProfileSettingsWorkspace } from "@edujournal/feature-clinic";
+import { useI18nCache } from "@edujournal/feature-i18n";
 
 type SettingsLocale = "da" | "en" | "fr" | "es" | "de";
 

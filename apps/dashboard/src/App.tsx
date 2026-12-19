@@ -10,14 +10,14 @@
  */
 
 import React, { useState } from "react";
-import { AuthenticatedUser, UserRole } from "./core/baseDomainCore";
-import { AuthProvider, RoleGuard, useAuth } from "./core/baseUiCore";
-import { BookingFeatureView } from "./features/booking/BookingFeature";
-import { JournalFeatureView } from "./features/journal/JournalFeature";
-import { ManagementFeatureView } from "./features/management/ManagementFeature";
-import { FinanceFeatureView } from "./features/finance/FinanceFeature";
-import { PsychotraumatologyFeatureView } from "./features/psychotraumatology/PsychotraumatologyFeature";
-import { UserFeatureView } from "./features/user/UserFeature";
+import { AuthenticatedUser, UserRole } from "@edujournal/core/domain";
+import { AuthProvider, RoleGuard, useAuth } from "@edujournal/core/ui";
+import { BookingFeatureView } from "@edujournal/feature-booking";
+import { JournalFeatureView } from "@edujournal/feature-journal";
+import { ManagementFeatureView } from "@edujournal/feature-management";
+import { FinanceFeatureView } from "@edujournal/feature-finance";
+import { PsychotraumatologyFeatureView } from "@edujournal/feature-psychotraumatology";
+import { UserFeatureView } from "@edujournal/feature-user";
 
 export type DashboardTab =
   | "booking"

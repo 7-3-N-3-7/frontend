@@ -3,7 +3,7 @@ import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { getTranslations } from "next-intl/server";
 import { SyncedTherapistWorkspace } from "../DashboardShellBridge";
 
-import { TherapistTab } from "@/features/clinic/ClinicPlatformFeature";
+import { TherapistTab } from "@edujournal/feature-clinic";
 
 const VALID_THERAPIST_TABS: ReadonlySet<string> = new Set([
   "overview",

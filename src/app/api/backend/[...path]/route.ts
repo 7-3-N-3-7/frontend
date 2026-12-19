@@ -3,7 +3,7 @@ import { getToken } from 'next-auth/jwt';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/app/api/auth/[...nextauth]/route';
 import { sessionCookieName } from '@/lib/auth-cookies';
-import { signBffAuthHeaders, stripPasswordFromUserBody } from '@/core/bffHmac';
+import { signBffAuthHeaders, stripPasswordFromUserBody } from '@edujournal/core/bff-hmac';
 
 function resolveBackendUrl(): string {
   return process.env.BACKEND_INTERNAL_URL || 'http://localhost:8081';

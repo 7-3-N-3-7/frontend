@@ -6,7 +6,7 @@ import './globals.css';
 import { getMessages, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { routing } from '@/i18n/routing';
-import { CachedI18nProvider } from '@/features/i18n/I18nFeature';
+import { CachedI18nProvider } from '@edujournal/feature-i18n';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',

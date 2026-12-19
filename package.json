@@ -4,7 +4,8 @@
   "private": true,
   "workspaces": [
     "apps/landing",
-    "apps/dashboard"
+    "apps/dashboard",
+    "packages/*"
   ],
   "scripts": {
     "dev": "node node_modules/next/dist/bin/next dev -H 0.0.0.0",
@@ -30,6 +31,18 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
+    "@edujournal/contracts": "*",
+    "@edujournal/core": "*",
+    "@edujournal/feature-appointment": "*",
+    "@edujournal/feature-booking": "*",
+    "@edujournal/feature-clinic": "*",
+    "@edujournal/feature-finance": "*",
+    "@edujournal/feature-i18n": "*",
+    "@edujournal/feature-journal": "*",
+    "@edujournal/feature-landing": "*",
+    "@edujournal/feature-management": "*",
+    "@edujournal/feature-psychotraumatology": "*",
+    "@edujournal/feature-user": "*",
     "bootstrap": "^5.3.8",
     "bootstrap-icons": "^1.13.1",
     "next": "16.3.7",
