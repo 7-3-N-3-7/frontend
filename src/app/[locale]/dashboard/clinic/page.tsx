@@ -3,7 +3,7 @@
 import React from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { TherapistClinicOnboardingView } from "@/features/clinic/ClinicPlatformFeature";
+import { TherapistClinicOnboardingView } from "@edujournal/feature-clinic";
 
 export default function ClinicPage() {
   const { update } = useSession();
