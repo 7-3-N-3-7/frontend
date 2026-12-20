@@ -1,7 +1,7 @@
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { getTranslations } from "next-intl/server";
-import { ClientTab } from "@/features/clinic/ClinicPlatformFeature";
+import { ClientTab } from "@edujournal/feature-clinic";
 import { SyncedClientPortalWorkspace } from "../DashboardShellBridge";
 
 const VALID_CLIENT_TABS: ReadonlySet<string> = new Set([

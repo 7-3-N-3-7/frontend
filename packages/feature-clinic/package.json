@@ -1,0 +1,19 @@
+{
+  "name": "@edujournal/feature-clinic",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/ClinicPlatformFeature.tsx"
+  },
+  "dependencies": {
+    "@edujournal/contracts": "*",
+    "@edujournal/core": "*",
+    "@edujournal/feature-appointment": "*",
+    "@edujournal/feature-booking": "*",
+    "@edujournal/feature-finance": "*",
+    "@edujournal/feature-i18n": "*",
+    "@edujournal/feature-journal": "*",
+    "@edujournal/feature-psychotraumatology": "*"
+  }
+}

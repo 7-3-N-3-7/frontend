@@ -11,6 +11,18 @@ ENV PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium-browser
 COPY package.json package-lock.json ./
 COPY apps/landing/package.json ./apps/landing/package.json
 COPY apps/dashboard/package.json ./apps/dashboard/package.json
+COPY packages/contracts/package.json ./packages/contracts/package.json
+COPY packages/core/package.json ./packages/core/package.json
+COPY packages/feature-appointment/package.json ./packages/feature-appointment/package.json
+COPY packages/feature-booking/package.json ./packages/feature-booking/package.json
+COPY packages/feature-clinic/package.json ./packages/feature-clinic/package.json
+COPY packages/feature-finance/package.json ./packages/feature-finance/package.json
+COPY packages/feature-i18n/package.json ./packages/feature-i18n/package.json
+COPY packages/feature-journal/package.json ./packages/feature-journal/package.json
+COPY packages/feature-landing/package.json ./packages/feature-landing/package.json
+COPY packages/feature-management/package.json ./packages/feature-management/package.json
+COPY packages/feature-psychotraumatology/package.json ./packages/feature-psychotraumatology/package.json
+COPY packages/feature-user/package.json ./packages/feature-user/package.json
 RUN npm ci
 
 COPY . .
@@ -22,10 +34,13 @@ COPY --from=controlplane sdlc.config.json /workspace/sdlc.config.json
 ENV NEXT_TELEMETRY_DISABLED=1
 
 # 1. Verify OpenAPI TypeScript contract parity against backend specs
-# 2. Run Vitest unit tests with 100% coverage gate and publish HTML report to public/frontend-coverage/
-# 3. Build the Next.js app (so self-contained UI Playwright BDD runs against the compiled production build)
-# 4. Run unified self-contained Cucumber BDD suite (API + UI + Visual Regression) and publish report to public/frontend-cucumber/
+# 2. Enforce strict ESLint vertical-slice package boundaries (hard blocking gate)
+# 3. Run Vitest unit tests with 100% coverage gate and publish HTML report to public/frontend-coverage/
+# 4. Build the Next.js app (so self-contained UI Playwright BDD runs against the compiled production build)
+# 5. Run unified self-contained Cucumber BDD suite (API + UI + Visual Regression) and publish report to public/frontend-cucumber/
 RUN npm run check:api-types
+
+RUN npm run lint
 
 RUN npm run test:coverage && \
     mkdir -p public/frontend-coverage public/frontend-cucumber && \

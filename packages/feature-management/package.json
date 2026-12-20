@@ -1,0 +1,14 @@
+{
+  "name": "@edujournal/feature-management",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/ManagementFeature.tsx"
+  },
+  "dependencies": {
+    "@edujournal/contracts": "*",
+    "@edujournal/core": "*",
+    "@edujournal/feature-i18n": "*"
+  }
+}

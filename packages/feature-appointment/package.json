@@ -1,0 +1,14 @@
+{
+  "name": "@edujournal/feature-appointment",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/AppointmentFeature.tsx"
+  },
+  "dependencies": {
+    "@edujournal/contracts": "*",
+    "@edujournal/core": "*",
+    "@edujournal/feature-i18n": "*"
+  }
+}
