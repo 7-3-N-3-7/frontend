@@ -1,0 +1,15 @@
+{
+  "name": "@edujournal/feature-booking",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/BookingFeature.tsx"
+  },
+  "dependencies": {
+    "@edujournal/contracts": "*",
+    "@edujournal/core": "*",
+    "@edujournal/feature-appointment": "*",
+    "@edujournal/feature-i18n": "*"
+  }
+}

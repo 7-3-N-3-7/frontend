@@ -5,7 +5,7 @@ import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { Modal } from 'react-bootstrap';
 import { useTranslations, useLocale } from 'next-intl';
-import { LanguageSwitcher, SupportedUiLocale, resolveUiLocale } from '@/features/i18n/I18nFeature';
+import { LanguageSwitcher, SupportedUiLocale, resolveUiLocale } from '@edujournal/feature-i18n';
 
 interface RegisterModalCopy {
   intro: string;

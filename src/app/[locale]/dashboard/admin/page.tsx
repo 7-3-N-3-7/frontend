@@ -9,9 +9,9 @@
 
 import React, { Suspense, useCallback, useEffect, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
-import { I18nFeatureView, useI18nCache } from "@/features/i18n/I18nFeature";
-import { ManagementFeatureView } from "@/features/management/ManagementFeature";
-import { UserFeatureView } from "@/features/user/UserFeature";
+import { I18nFeatureView, useI18nCache } from "@edujournal/feature-i18n";
+import { ManagementFeatureView } from "@edujournal/feature-management";
+import { UserFeatureView } from "@edujournal/feature-user";
 
 type AdminTab = "overview" | "users" | "management";
 type AdminLocale = "da" | "en" | "fr" | "es" | "de";

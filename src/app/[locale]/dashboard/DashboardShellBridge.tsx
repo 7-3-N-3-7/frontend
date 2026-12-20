@@ -15,8 +15,8 @@ import {
   ConnectedPortalWorkspaceShell,
   TherapistMultiWindowWorkspace,
   TherapistTab,
-} from "@/features/clinic/ClinicPlatformFeature";
-import { resolveUiLocale, SupportedUiLocale } from "@/features/i18n/I18nFeature";
+} from "@edujournal/feature-clinic";
+import { resolveUiLocale, SupportedUiLocale } from "@edujournal/feature-i18n";
 
 interface DashboardBannerCopy {
   emailVerifiedTitle: string;

@@ -1,0 +1,16 @@
+{
+  "name": "@edujournal/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./auth-gateway": "./src/authGateway.ts",
+    "./domain": "./src/baseDomainCore.ts",
+    "./ui": "./src/baseUiCore.tsx",
+    "./bff-hmac": "./src/bffHmac.ts"
+  },
+  "dependencies": {
+    "@edujournal/contracts": "*"
+  }
+}

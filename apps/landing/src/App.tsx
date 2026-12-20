@@ -9,7 +9,7 @@
  */
 
 import React from "react";
-import { LandingFeatureView } from "./features/landing/LandingFeature";
+import { LandingFeatureView } from "@edujournal/feature-landing";
 
 export const App: React.FC = () => {
   return <LandingFeatureView />;
