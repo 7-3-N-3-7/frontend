@@ -1,6 +1,9 @@
 import { defineConfig, globalIgnores } from 'eslint/config';
 import nextVitals from 'eslint-config-next/core-web-vitals';
 
+// Statically enforces each workspace package's package.json "exports" map (only "." on slices/contracts
+// and 5 subpaths on @edujournal/core) and blocks direct imports of generated/api-types, because bundlers
+// and TypeScript can otherwise bypass Node exports via relative paths.
 const DEEP_IMPORT_PATTERNS = [
   {
     group: ['@edujournal/contracts/*', '@edujournal/contracts/**'],
@@ -46,6 +49,8 @@ const DEEP_IMPORT_PATTERNS = [
   },
 ];
 
+// ESLint flat config replaces (does not merge) no-restricted-imports per matched block, so every slice
+// rule re-spreads DEEP_IMPORT_PATTERNS. Register any new packages/feature-* slice in ALL_FEATURE_PACKAGES.
 const ALL_FEATURE_PACKAGES = [
   '@edujournal/feature-appointment',
   '@edujournal/feature-booking',
@@ -101,6 +106,8 @@ export default defineConfig([
       ],
     },
   },
+  // Intentionally omits DEEP_IMPORT_PATTERNS so @edujournal/contracts remains the sole package permitted
+  // to import src/generated/api-types while blocking core, features, and React.
   {
     name: 'edujournal/contracts-leaf-layer',
     files: ['packages/contracts/**/*.{ts,tsx}'],
@@ -143,6 +150,8 @@ export default defineConfig([
       ],
     },
   },
+  // Keeps domain logic, auth handoff, and Node BFF HMAC helpers runnable in Node/Vitest without React/DOM
+  // (React UI primitives live exclusively in baseUiCore.tsx -> @edujournal/core/ui).
   {
     name: 'edujournal/core-zero-react-boundary',
     files: [
@@ -190,6 +199,8 @@ export default defineConfig([
       ],
     },
   },
+  // Dual-App Zero-Trust boundary for apps/landing: restricts imports to @edujournal/core/auth-gateway
+  // and keeps unauthenticated landing bundles free of domain DTOs, CRUD clients, dashboard UI, and server HMAC code.
   {
     name: 'edujournal/feature-landing-zero-trust',
     files: ['packages/feature-landing/**/*.{ts,tsx}'],
@@ -227,6 +238,8 @@ export default defineConfig([
       ],
     },
   },
+  // 3-tier feature composition DAG: feature-i18n (shared leaf) <- leaf slices <- feature-booking (mid orchestrator)
+  // <- feature-clinic (top-level orchestrator, intentionally omitted here so it can compose approved slices via public barrels only).
   {
     name: 'edujournal/leaf-feature-slices',
     files: [

@@ -146,6 +146,7 @@ export function filterInternalNotes(
   if (!rawContent) return "";
   if (isTherapist) return rawContent;
 
+  // Strip both delimited START/END blocks and legacy single-marker tail sections for backward compatibility.
   const withoutBlock = rawContent.replace(
     /<!--\s*INTERNAL_MEDICAL_NOTES_START\s*-->[\s\S]*?<!--\s*INTERNAL_MEDICAL_NOTES_END\s*-->/g,
     ""
@@ -224,6 +225,7 @@ class JournalApiService extends BaseApiService<JournalEntryDto, string> {
       const fullName = typeof c.fullName === "string" ? c.fullName.trim() : "";
       const email = typeof c.email === "string" ? c.email.trim() : "";
       if (excludedMail && email.toLowerCase() === excludedMail) continue;
+      // Exclude current user, leaked therapist/test accounts, and duplicate ID/name rows from the patient picker.
       if (fullName && (/^dr\.\s/i.test(fullName) || /_terapeut/i.test(fullName))) {
         continue;
       }
@@ -712,6 +714,9 @@ export interface JournalFeatureViewProps {
   portalMode?: "client" | "provider";
 }
 
+// --- 3A. XSS-Safe Inline Markdown Renderer ---
+
+// Minimal XSS-safe Markdown renderer (bold, bullets, headings) built strictly from React elements — never dangerouslySetInnerHTML.
 function renderFormattedInline(text: string): React.ReactNode[] {
   const parts = text.split(/(\*\*[^*]+\*\*)/g);
   return parts.map((part, idx) => {
@@ -873,6 +878,7 @@ const JournalFeatureAuthorizedContent: React.FC<{
     );
   };
 
+  // Scope client diary to own entries (allowing ownerless legacy/test fixtures) and apply JGit topic branch filtering (defaulting to "main").
   const visibleItems = useMemo(() => {
     const clientScoped =
       !isClientMode || !auth?.user.id
@@ -939,6 +945,7 @@ const JournalFeatureAuthorizedContent: React.FC<{
       }
     }
 
+    // Include the authoring therapist's UUID so they retain read access, and send both singular/plural share flags for backend compatibility.
     const effectiveSharedTherapistUuids = shouldShare
       ? !isClientMode && authUserId
         ? Array.from(new Set([...selectedTherapistUuids, authUserId]))
@@ -1303,6 +1310,7 @@ const JournalFeatureAuthorizedContent: React.FC<{
                     </span>
                   )}
                 </div>
+                {/* Always pass isTherapist=false in the shared diary list; confidential notes belong strictly in /therapist-notes and the timeline. */}
                 {renderFormattedJournalContent(filterInternalNotes(item.content, false))}
               </div>
               {item.id && (
@@ -1456,6 +1464,7 @@ export function classifyCommit(
     return "CONFIDENTIAL";
   }
 
+  // Match seeded/demo JGit therapist handles (e.g. bjens) alongside clinical phrasing when classifying commits.
   if (
     msgLower.includes("terapeut") ||
     msgLower.includes("opfølgning") ||
@@ -1485,6 +1494,7 @@ export function formatReadableAuthorName(
     return clean || "Klinik Booking";
   }
 
+  // Map seeded/demo JGit technical author handles (e.g. bjens, anders_sand) to human-readable clinical display names.
   if (
     lower === "bjens" ||
     lower === "bijens" ||
@@ -1608,6 +1618,7 @@ export function clampNumber(value: number, min: number, max: number): number {
  * kortniveauer: `macro` (`< 38`), `meso` (`38..74`) eller `micro` (`>= 75`).
  */
 export function resolveSemanticZoomTier(zoomLevel: number): SemanticZoomTier {
+  // Semantic zoom tiers: Macro (<38), Meso (38-74), Micro (>=75).
   if (zoomLevel < 38) return "macro";
   if (zoomLevel < 75) return "meso";
   return "micro";
@@ -1623,6 +1634,7 @@ export function computeThumbMetrics(
 ): { thumbHeightPct: number; maxTop: number; topPct: number } {
   const z = clampNumber(zoomLevel, 15, 100);
   const r = clampNumber(scrollRatio, 0, 1);
+  // Higher zoom shrinks thumb height linearly from 85% down to 20% to reflect a narrower visible window.
   const thumbHeightPct = Math.max(20, Math.min(85, 105 - z * 0.75));
   const maxTop = 100 - thumbHeightPct;
   const topPct = r * maxTop;
@@ -1642,6 +1654,7 @@ export function computeDragUpdate(params: {
   currentZoom: number;
 }): { zoomLevel: number; scrollRatio: number } {
   const effectiveTrackHeight = params.trackHeight > 0 ? params.trackHeight : 240;
+  // Pinching top (+dy) or bottom (-dy) handles inward increases zoom detail (scaled by 140 over effectiveTrackHeight).
   if (params.mode === "zoomTop") {
     const zoomChange = Math.round((params.dy / effectiveTrackHeight) * 140);
     return {
@@ -1805,6 +1818,7 @@ export function mapBundleToClinicalTimelineEvents(
   const signedLabel = SOAP_DEFAULTS[uiLocale].signedBy;
   const events: ClinicalJournalEvent[] = [];
 
+  // Sort ascending first so moodRating (1-10) -> 0-100 WHO-5 proxy deltas compare chronologically; final event list sorts newest-first.
   const chronologicalEntries = [...(input.entries || [])].sort((a, b) =>
     normalizeIsoDateAndTime(a.timestamp || a.createdAt).date.localeCompare(
       normalizeIsoDateAndTime(b.timestamp || b.createdAt).date
@@ -1897,8 +1911,11 @@ export function mapBundleToClinicalTimelineEvents(
     });
   });
 
+  // Reverse combined timeline events to newest-first after chronological delta calculation.
   return events.sort((a, b) => b.date.localeCompare(a.date));
 }
+
+// --- 5B. Multi-Year Reference Timeline Seed (2024-2026) ---
 
 const REFERENCE_TIMELINE_SEED: Array<{
   id: string;
@@ -2411,6 +2428,8 @@ const ClinicalSoapGrid: React.FC<{
   );
 };
 
+// --- 6A. SemanticTimelineStream (Macro / Meso / Micro Cards) ---
+
 export interface SemanticTimelineStreamProps {
   events: ClinicalJournalEvent[];
   zoomLevel: number;
@@ -2614,6 +2633,8 @@ export const SemanticTimelineStream: React.FC<SemanticTimelineStreamProps> = ({
     </div>
   );
 };
+
+// --- 6B. VerticalZoomScrollbar (Dual-Handle Zoom & Scrubbing) ---
 
 export interface VerticalZoomScrollbarProps {
   zoomLevel: number;
@@ -2841,6 +2862,8 @@ export const VerticalZoomScrollbar: React.FC<VerticalZoomScrollbarProps> = ({
   );
 };
 
+// --- 6C. JournalDetailInspector (Selected Event SOAP Drawer) ---
+
 export interface JournalDetailInspectorProps {
   event: ClinicalJournalEvent;
   onClose: () => void;
@@ -2913,6 +2936,8 @@ export const JournalDetailInspector: React.FC<JournalDetailInspectorProps> = ({
   );
 };
 
+// --- 6D. PatientTimelineContainer (Data Loading, Filters & RoleGuard) ---
+
 export interface PatientTimelineContainerProps {
   locale?: string;
   initialZoomLevel?: number;
@@ -2953,6 +2978,7 @@ const PatientTimelineContent: React.FC<PatientTimelineContainerProps> = ({
   const streamRef = useRef<HTMLDivElement | null>(null);
   const scrollRatioRef = useRef<number>(0);
   scrollRatioRef.current = scrollRatio;
+  // Auto-select the first live client once on initial load so therapists can still switch back to the reference timeline.
   const hasAutoSelectedRef = useRef<boolean>(false);
 
   useEffect(() => {
@@ -3000,6 +3026,7 @@ const PatientTimelineContent: React.FC<PatientTimelineContainerProps> = ({
     };
   }, [providedEvents, selectedSourceId, auth?.user.id, uiLocale]);
 
+  // Restore relative scroll position on the next animation frame after zoom tier changes alter card heights.
   useEffect(() => {
     const rafId = window.requestAnimationFrame(() => {
       const el = streamRef.current;
@@ -3223,6 +3250,7 @@ const PatientTimelineContent: React.FC<PatientTimelineContainerProps> = ({
   );
 };
 
+// Set skipRoleGuard only when already rendered inside an outer PROVIDER RoleGuard (e.g. inline in JournalFeatureView).
 export const PatientTimelineContainer: React.FC<PatientTimelineContainerProps> = (
   props
 ) =>

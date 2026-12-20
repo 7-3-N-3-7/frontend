@@ -105,6 +105,8 @@ const ADMIN_COPY_BY_LOCALE: Record<AdminLocale, AdminPageCopy> = {
   },
 };
 
+// Defer tab mount (via the activeTab === null skeleton) until this Suspense-isolated ?tab= observer resolves
+// so deep-links avoid triggering unnecessary I18nFeatureView fetches.
 const AdminTabObserver: React.FC<{ onTab: (tab: AdminTab) => void }> = ({
   onTab,
 }) => {

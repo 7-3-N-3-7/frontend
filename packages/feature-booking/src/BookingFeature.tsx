@@ -23,6 +23,7 @@ import {
 } from "@edujournal/feature-appointment";
 import { SupportedUiLocale, useUiLocale } from "@edujournal/feature-i18n";
 
+// Thin RBAC composition slice: delegates all domain/UI logic to @edujournal/feature-appointment behind RoleGuard.
 export type BookingDto = AppointmentDto;
 
 const BOOKING_FORBIDDEN_COPY: Record<

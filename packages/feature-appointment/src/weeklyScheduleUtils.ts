@@ -57,6 +57,7 @@ export function timeToMinutes(timeStr: string, isEnd: boolean = false): number {
   if (timeStr === "24:00") return 1440;
   const [h, m] = timeStr.split(":").map(Number);
   const total = (h || 0) * 60 + (m || 0);
+  // Treat "00:00" as 1440 when used as an interval end time so late-evening windows ending at midnight remain valid.
   if (isEnd && (total === 0 || timeStr === "00:00")) {
     return 1440;
   }
@@ -68,6 +69,7 @@ export function timeToMinutes(timeStr: string, isEnd: boolean = false): number {
  */
 export function minutesToTime(minutes: number): string {
   const clamped = Math.max(0, Math.min(1440, minutes));
+  // Map the midnight end-of-day sentinel (1440m) back to "00:00" for display.
   if (clamped === 1440) return "00:00";
   const h = Math.floor(clamped / 60);
   const m = clamped % 60;
@@ -226,6 +228,7 @@ export function recomputeSchedule(
   const enabledCount = days.filter(
     (d) => d.enabled && d.intervals.length > 0
   ).length;
+  // Keep canonical Danish summary phrasing here; appointmentCopy.localizeScheduleSummary matches these exact tokens.
   let summaryText = summaryParts.join(" | ");
   if (
     enabledCount === 5 &&
@@ -326,6 +329,7 @@ export function parseWeeklySchedule(
       ) {
         return recomputeSchedule(parsed);
       }
+      // Salvage legacy non-v1 JSON objects containing an "HH:mm - HH:mm" span before falling back to defaults.
       const match = trimmed.match(/(\d{2}:\d{2})\s*-\s*(\d{2}:\d{2})/);
       if (match) {
         return applyWindowToWeekdays(roundTo5Min(match[1]), roundTo5Min(match[2]));

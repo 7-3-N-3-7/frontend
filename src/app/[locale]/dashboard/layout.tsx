@@ -9,6 +9,7 @@ export default async function DashboardLayout({
   children: React.ReactNode;
   params: Promise<{ locale: string }>;
 }) {
+  // Seed the client shell with SSR session identity to prevent a placeholder-name flash before /clinic/me hydrates.
   const [{ locale }, session] = await Promise.all([
     params,
     getServerSession(authOptions),

@@ -14,9 +14,10 @@ export interface BffHmacSignatureHeaders {
 }
 
 /**
- * Builds the canonical HMAC-SHA256 signing payload shared between the Next.js BFF
- * and Spring Boot's BffAuthHeaderVerificationFilter:
- * `${uuid}|${username}|${fullName}|${email}|${roles}|${timestamp}`
+ * Builds the canonical HMAC-SHA256 signing payload matching Spring Boot's
+ * `SecurityConfig.buildCanonicalBffPayload(...)` (verified by `SecurityConfig.bffSessionHeaderFilter()`):
+ * `${uuid}|${username}|${fullName}|${email}|${roles}|${timestamp}`.
+ * Missing optional fields serialize as empty `""` placeholders to preserve field order.
  */
 export function buildBffAuthCanonicalPayload(
   identity: BffAuthIdentityHeaders,
@@ -31,8 +32,10 @@ export function buildBffAuthCanonicalPayload(
 }
 
 /**
- * Signs verified BFF X-Auth-* identity headers with HMAC-SHA256 using the shared
- * `BFF_HMAC_SECRET`. Returns `null` when no secret is configured.
+ * Signs verified BFF `X-Auth-*` identity headers with lowercase hex HMAC-SHA256
+ * using `BFF_HMAC_SECRET` and a Unix epoch-seconds timestamp (Spring Boot's
+ * `SecurityConfig.bffSessionHeaderFilter()` enforces a +/-300s replay window).
+ * Returns `null` when no secret is configured locally.
  */
 export function signBffAuthHeaders(
   identity: BffAuthIdentityHeaders,

@@ -213,6 +213,7 @@ const MANAGEMENT_COPY: Record<SupportedUiLocale, ManagementCopy> = {
   },
 };
 
+// Kept separate from ManagementFeatureView so useBaseCrud only mounts and fetches KPIs after RoleGuard authorizes MANAGEMENT.
 const ManagementFeatureAuthorizedContent: React.FC = () => {
   const locale = useUiLocale();
   const copy = MANAGEMENT_COPY[locale];
@@ -428,6 +429,7 @@ const ManagementForbiddenNotice: React.FC = () => {
   );
 };
 
+// Enforce RoleGuard before mounting ManagementFeatureAuthorizedContent to prevent 403 KPI fetches for non-MANAGEMENT users.
 export const ManagementFeatureView: React.FC = () => (
   <RoleGuard
     allowed={["MANAGEMENT"]}

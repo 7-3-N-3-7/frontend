@@ -4,7 +4,7 @@
  * @file settings/page.tsx
  * @description Next.js App Router rute til Profil- & Klinikindstillinger (`/dashboard/settings`).
  * Delegerer klient- og klinikadministration til Vertical Slice komponenten
- * `ProfileSettingsWorkspace` i `@/features/clinic/ClinicPlatformFeature`.
+ * `ProfileSettingsWorkspace` i `@edujournal/feature-clinic`.
  */
 
 import React from "react";

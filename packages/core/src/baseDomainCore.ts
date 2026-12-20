@@ -97,6 +97,7 @@ export function expandRoleAliases(role: UserRole): UserRole[] {
       return [...synonymGroup];
     }
   }
+  // Least-privilege default: roles outside ROLE_SYNONYM_GROUPS fall back to CLIENT.
   return ["CLIENT"];
 }
 
@@ -154,6 +155,7 @@ export interface ProblemDetail {
   readonly instance?: string;
   readonly errorCode: ErrorCode;
   readonly timestamp: string;
+  // Mirror fieldErrors and fields for compatibility across backend ProblemDetail variants and frontend consumers.
   readonly fieldErrors?: Readonly<Record<string, string>>;
   readonly fields?: Readonly<Record<string, string>>;
 }
@@ -198,6 +200,7 @@ export class FrontendDomainException extends Error {
       };
     }
     this.name = "FrontendDomainException";
+    // Restore prototype chain so `instanceof FrontendDomainException` works reliably (e.g. in useBaseCrud).
     Object.setPrototypeOf(this, FrontendDomainException.prototype);
   }
 
@@ -304,6 +307,7 @@ export abstract class BaseApiService<DTO extends HasId<ID>, ID = string> {
   protected validateBeforeUpdate(_id: ID, _dto: Partial<DTO>): void {}
 
   /** #getAuthHeaders() — Tilføjer `Authorization: Bearer <token>` hvis et token findes i `sessionStorage`. */
+  // Next.js BFF requests authenticate via HttpOnly cookies; sessionStorage Bearer token is a fallback for isolated Vite/test runs, guarded for SSR/Node safety.
   protected getAuthHeaders(): HeadersInit {
     if (typeof sessionStorage !== "undefined") {
       const token = sessionStorage.getItem("access_token");
@@ -369,6 +373,7 @@ export abstract class BaseApiService<DTO extends HasId<ID>, ID = string> {
       return undefined as ResponseType;
     }
 
+    // Read response.text() first to avoid SyntaxError on empty 2xx bodies; fall back to response.json() for partial Vitest fetch mocks that omit .text().
     if (typeof response.text === 'function') {
       const rawText = await response.text();
       if (!rawText || !rawText.trim()) {

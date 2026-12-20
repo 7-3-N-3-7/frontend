@@ -183,6 +183,8 @@ export const DashboardNavigation: React.FC = () => {
   );
 };
 
+// Isolated Vite UAT/demo harness (port 5174, no Keycloak SSO): ?roleHint= switches only the simulated
+// client-side RoleGuard persona and grants zero backend authorization.
 const DEFAULT_DASHBOARD_USER: AuthenticatedUser = {
   id: "u-default",
   name: "Dr. Bo Jensen",

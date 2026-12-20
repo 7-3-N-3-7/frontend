@@ -185,6 +185,7 @@ export default function LandingPage() {
   const [postalCode, setPostalCode] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
 
+  // Read redirect banner query flags in useEffect after hydration so SSR HTML matches initial client render.
   useEffect(() => {
     if (typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
@@ -195,6 +196,8 @@ export default function LandingPage() {
     }
   }, []);
 
+  // Use full browser navigation (window.location.href) instead of router.push: production crosses to
+  // platform.<domain> and requires a fresh document load so proxy.ts and RSCs see the newly issued HttpOnly cookie.
   const getPlatformDashboardUrl = (locale: string, targetPath = "dashboard") => {
     const { protocol, hostname, port } = window.location;
     const isLocalHost =
@@ -510,6 +513,7 @@ export default function LandingPage() {
         <div
           className="card shadow-lg border-0 rounded-4 w-full"
           onKeyDown={(e) => {
+            // WCAG keyboard focus trap: cycle Tab / Shift+Tab between the first and last visible focusable controls in the modal.
             if (e.key !== "Tab") return;
             const focusables = Array.from(
               e.currentTarget.querySelectorAll<HTMLElement>(

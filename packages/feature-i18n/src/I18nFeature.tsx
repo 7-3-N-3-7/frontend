@@ -78,6 +78,8 @@ export type LocaleSummary = DeepReadonly<
   }
 >;
 
+// SUPPORTED_LOCALES (8) governs admin dictionary entries; SupportedUiLocale (5) covers full UI bundles.
+// Missing locale defaults to reference "da" (SSR/tests), while unknown non-empty codes fall back to "en".
 export const SUPPORTED_LOCALES = [
   "da",
   "en",
@@ -331,6 +333,7 @@ export const I18nFeatureView: React.FC = () => {
     currentPage * I18N_PAGE_SIZE
   );
 
+  // Derive MongoDB namespace from the first dotted key segment (fallback "Common") and refresh live provider messages.
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const created = await create({
@@ -439,6 +442,7 @@ export const I18nFeatureView: React.FC = () => {
             const localeCount = items.filter(
               (item) => item.locale.toLowerCase() === loc
             ).length;
+            // Always show the 5 core UI locales; only reveal secondary dictionary locales (sv/no/it) when populated or selected.
             const isCoreLocale =
               loc === "da" || loc === "en" || loc === "de" || loc === "fr" || loc === "es";
             if (!isCoreLocale && localeCount === 0 && localeFilter !== loc) {
@@ -555,6 +559,7 @@ export const I18nFeatureView: React.FC = () => {
           const target = pendingDelete;
           setPendingDelete(null);
           if (target?.id && (await remove(target.id))) {
+            // Invalidate live client cache after deletion so active UI bundles reflect changes without reload.
             i18nCache?.invalidateI18nCache(target.locale);
           }
         }}
@@ -660,6 +665,7 @@ async function fetchMergedLocaleMessages(
 ): Promise<Record<string, any> | null> {
   try {
     const previewHighlight = getCookieValue("i18n_preview_mode") === "1";
+    // Bypass browser/Next cache ("no-store") so admin edits reflect immediately; still merge "da" in preview mode to highlight gaps.
     const res = await fetch(
       `/api/backend/i18n/${encodeURIComponent(targetLocale)}`,
       { cache: "no-store" }
@@ -752,6 +758,7 @@ export function CachedI18nProvider({
 
   return (
     <I18nCacheContext.Provider value={contextValue}>
+      {/* Explicit timeZone prevents next-intl SSR/client hydration mismatches. */}
       <NextIntlClientProvider
         locale={locale}
         messages={messages}
@@ -811,6 +818,7 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
         <span className="whitespace-nowrap">{activeOption.label}</span>
         <i className="bi bi-chevron-down shrink-0 text-[10px] text-slate-400" />
       </span>
+      {/* Invisible native <select> overlays the custom label to keep OS pickers and keyboard/screen-reader accessibility intact. */}
       <select
         aria-label={copy.switcherAriaLabel}
         value={uiLocale}

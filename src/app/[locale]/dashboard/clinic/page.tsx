@@ -14,6 +14,8 @@ export default function ClinicPage() {
       <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
         <TherapistClinicOnboardingView
           onOnboardingSuccess={async () => {
+            // Sync three layers after CVR onboarding: refresh NextAuth JWT (therapist role),
+            // dispatch edujournal:me-refresh to reload shell /clinic/me, and refresh RSCs.
             await update();
             if (typeof window !== "undefined") {
               window.dispatchEvent(new CustomEvent("edujournal:me-refresh"));

@@ -1,9 +1,11 @@
+// Derive secure flag from NEXTAUTH_URL before NODE_ENV so local HTTP production builds do not drop __Secure- cookies.
 const useSecureCookies = process.env.NEXTAUTH_URL
   ? process.env.NEXTAUTH_URL.startsWith('https://')
   : process.env.NODE_ENV === 'production';
 
 export const sessionCookieName = `${useSecureCookies ? '__Secure-' : ''}next-auth.session-token`;
 
+// Share the session cookie across <domain> and platform.<domain> via .<bareDomain>; omit Domain on loopback hosts per RFC 6265.
 function resolveCookieDomain(): string | undefined {
   if (process.env.NEXTAUTH_COOKIE_DOMAIN) {
     return process.env.NEXTAUTH_COOKIE_DOMAIN;
@@ -31,6 +33,7 @@ function resolveCookieDomain(): string | undefined {
 
 const resolvedCookieDomain = resolveCookieDomain();
 
+// HttpOnly prevents JS token access; SameSite=Lax supports top-level OIDC redirects while mitigating CSRF.
 export const sessionCookieOptions = {
   httpOnly: true,
   sameSite: 'lax' as const,

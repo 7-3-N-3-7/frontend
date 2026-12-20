@@ -6,6 +6,8 @@ export type AppointmentStatus = NonNullable<
 
 export type AppointmentStatusFilter = "active" | "all" | "cancelled";
 
+// DTOs wrap generated OpenAPI schemas in DeepReadonly to enforce cross-slice immutability;
+// selected Timefold/directory fields are widened via Omit to support legacy responses and test fixtures.
 export type AppointmentDto = DeepReadonly<
   components["schemas"]["AppointmentDto"] & {
     clientId?: string;
@@ -110,6 +112,7 @@ export interface BreakInfo {
   durationMinutes: number;
 }
 
+// Persisted in ProviderProfile.workingHoursJson (schema v1); overallWindow, summaryText, and totals are derived by recomputeSchedule().
 export interface WeeklyScheduleConfig {
   version: 1;
   overallWindow: string;

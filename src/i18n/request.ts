@@ -7,6 +7,8 @@ function resolveBackendInternalUrl(): string {
   return process.env.BACKEND_INTERNAL_URL || "http://localhost:8081";
 }
 
+// Deep-merge requested locale over canonical Danish ("da") fallback; when i18n_preview_mode=1 is set,
+// missing translations are prefixed with a "⚠️" marker for editorial review.
 function mergeWithFallback(
   target: Record<string, any>,
   fallback: Record<string, any>,
@@ -66,6 +68,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
     }
   }
 
+  // Bypass Next.js fetch cache so live MongoDB i18n edits reflect immediately.
   const fetchCacheOptions: RequestInit = { cache: 'no-store' };
 
   const backendUrl = resolveBackendInternalUrl();
@@ -81,6 +84,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
     throw new Error(`Failed to fetch translations for ${locale}`);
   }
 
+  // Treat backend X-Locale-Fallback responses as empty rawMessages so missing keys remain visible in preview mode.
   const isFallbackResponse = res.headers.get('X-Locale-Fallback') != null;
   const rawMessages = isFallbackResponse ? {} : await res.json();
   let fallbackMessages: Record<string, any> = {};

@@ -81,6 +81,7 @@ export function useWeeklyScheduleState(params: {
   ) => {
     const nextStart = patch.start ?? currentIntv.start;
     const nextEnd = patch.end ?? currentIntv.end;
+    // Pass isEnd=true so "00:00" resolves to 1440; reject inverted intervals without mutating state.
     if (timeToMinutes(nextEnd, true) <= timeToMinutes(nextStart)) {
       setScheduleValidationError(INVALID_INTERVAL_MSG(locale, nextStart, nextEnd));
       setScheduleSavedMsg(null);
@@ -112,6 +113,7 @@ export function useWeeklyScheduleState(params: {
         days: prev.days.map((d) => {
           if (d.day !== dayKey) return d;
           const lastEnd = d.intervals[d.intervals.length - 1]?.end || "12:00";
+          // Default new window: 30m break after previous end, 3h span, clamped to 23:00 (1380m) start and 23:55 (1435m) end.
           const nextStartMins = Math.min(1380, timeToMinutes(lastEnd) + 30);
           const nextEndMins = Math.min(1435, nextStartMins + 180);
           return {

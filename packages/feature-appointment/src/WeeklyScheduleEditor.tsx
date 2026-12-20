@@ -120,6 +120,7 @@ export const WeeklyScheduleEditor: React.FC<WeeklyScheduleEditorProps> = ({
                     key={intv.id}
                     className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1"
                   >
+                    {/* Snap edits to 5-minute increments to align with Timefold slot quantization and >= 5m break detection. */}
                     <input
                       type="time"
                       value={intv.start}

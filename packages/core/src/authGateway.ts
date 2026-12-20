@@ -20,6 +20,7 @@
  * ============================================================================
  */
 
+// Non-authoritative UI routing hint only; actual RBAC authorization is enforced via Keycloak JWT / BFF session.
 export type GatewayRoleHint = "CLIENT" | "PROVIDER" | "MANAGEMENT";
 
 export const AuthGateway = {
@@ -43,6 +44,7 @@ export const AuthGateway = {
    */
   initiateLogin(
     roleHint?: GatewayRoleHint,
+    // Injectable navigator preserves Zero-DOM testability without mocking window.location.
     navigate: (url: string) => void = (url) => {
       window.location.assign(url);
     }

@@ -15,6 +15,7 @@ import type {
 } from "./appointmentTypes";
 import { deduplicateServices, normalizeDirectoryService } from "./appointmentUtils";
 
+// Package-internal HTTP client; classes stay unexported and this module is not in package.json exports.
 /**
  * Module-private REST-klient bundet til `/api/backend/appointments` (Next.js BFF).
  * Sikrer via `DomainGuard`, at ufuldstændige eller kronologisk ugyldige
@@ -81,6 +82,7 @@ class AppointmentApiService extends BaseApiService<AppointmentDto, string> {
     const raw = await this.request<
       TimefoldScheduleResponseDto | TimefoldSlotSuggestionDto[]
     >(`/timefold-slots?${qs.toString()}`);
+    // Normalize legacy/mock array payloads into the structured TimefoldScheduleResponseDto shape.
     if (Array.isArray(raw)) {
       return { slots: raw, feasible: raw.length > 0 };
     }
@@ -126,6 +128,8 @@ class AppointmentApiService extends BaseApiService<AppointmentDto, string> {
   }
 }
 
+// Scoped clinic BFF client kept private here to avoid a circular dependency with @edujournal/feature-clinic
+// (BaseApiService binds one fixed baseUrl per instance).
 class ClinicIntegrationApiService extends BaseApiService<HasId<string>, string> {
   constructor() {
     super("/api/backend/clinic");
@@ -152,6 +156,7 @@ class ClinicIntegrationApiService extends BaseApiService<HasId<string>, string> 
   }
 
   public async saveWorkingHours(workingHoursJson: string): Promise<unknown> {
+    // Read current /me profile first so POST /therapist-onboarding preserves existing CVR/organisation metadata.
     const me = await this.request<{
       userUuid?: string;
       providerProfile?: {
@@ -172,4 +177,5 @@ class ClinicIntegrationApiService extends BaseApiService<HasId<string>, string> 
 }
 
 const clinicIntegrationApi = new ClinicIntegrationApiService();
+// Shared package-internal singleton (re-exported solely for package unit tests).
 export const appointmentApi = new AppointmentApiService();

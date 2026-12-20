@@ -592,6 +592,7 @@ export const APPOINTMENT_COPY: Record<SupportedUiLocale, AppointmentCopy> = {
   },
 };
 
+// WeeklyScheduleConfig.summaryText is persisted in canonical Danish; replace compound phrases before standalone "Lukket".
 export function localizeScheduleSummary(
   summaryText: string,
   copy: AppointmentCopy

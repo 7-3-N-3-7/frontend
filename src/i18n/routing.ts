@@ -1,6 +1,7 @@
 import { defineRouting } from 'next-intl/routing';
 import { createNavigation } from 'next-intl/navigation';
 
+// Keep SUPPORTED_LOCALE_CODES in sync with localeRegex and config.matcher in src/proxy.ts.
 export const SUPPORTED_LOCALE_CODES = [
   'en',
   'da',

@@ -59,6 +59,7 @@ export const BookingCalendarGrid: React.FC<BookingCalendarGridProps> = ({
   );
 
   const calLabels = CALENDAR_LABELS_BY_LOCALE[locale];
+  // Rotate Sunday-indexed weekday labels to Monday-first to match buildCalendarMonthCells().
   const monFirstWeekdays = [1, 2, 3, 4, 5, 6, 0].map(
     (idx) => calLabels.weekdays[idx]
   );
@@ -135,6 +136,7 @@ export const BookingCalendarGrid: React.FC<BookingCalendarGridProps> = ({
               }
               const dayNum = Number(iso.slice(8, 10));
               const isBeforeMin = Boolean(minDate && iso < minDate);
+              // Closed clinic days remain selectable in filter pickers and when providers enable outside-hours booking.
               const isClosed =
                 !allowClosedDays &&
                 Boolean(weeklySchedule && isDayClosed(weeklySchedule, iso));
@@ -196,6 +198,7 @@ export const DatePopoverPicker: React.FC<DatePopoverPickerProps> = ({
 
   return (
     <div className="relative">
+      {/* Hidden ISO input keeps direct value binding for tests alongside the popover calendar trigger. */}
       <input
         type="text"
         aria-label={ariaLabel}

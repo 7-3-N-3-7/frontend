@@ -86,6 +86,7 @@ export {
   timeToMinutes,
 } from "./weeklyScheduleUtils";
 
+// Re-exported solely for package unit tests; external feature slices should compose AppointmentFeatureView.
 export { appointmentApi } from "./AppointmentApiService";
 
 export const AppointmentFeatureView: React.FC<AppointmentFeatureViewProps> = ({
@@ -96,6 +97,7 @@ export const AppointmentFeatureView: React.FC<AppointmentFeatureViewProps> = ({
 
   return (
     <div className="space-y-5" data-testid="appointment-feature-view">
+      {/* Preserve both test IDs because @edujournal/feature-booking renders this view directly. */}
       <div className="space-y-5" data-testid="booking-feature-view">
         {/* Header + KPI-piller & værktøjsknapper */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -322,6 +324,7 @@ export const AppointmentFeatureView: React.FC<AppointmentFeatureViewProps> = ({
   );
 };
 
+// Unguarded backward-compatibility alias; production routes must import RoleGuard-wrapped BookingFeatureView from @edujournal/feature-booking.
 export const BookingFeatureView = AppointmentFeatureView;
 
 export default AppointmentFeatureView;

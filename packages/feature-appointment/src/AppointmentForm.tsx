@@ -222,6 +222,7 @@ export const AppointmentForm: React.FC<AppointmentFormProps> = ({
                   : copy.selectServiceOption}
             </option>
             {filteredServices.map((s) => {
+              // Avoid duplicating "(60 min)" when the backend service name already embeds its duration.
               const hasDurInName =
                 Boolean(s.durationMinutes) &&
                 new RegExp(`\\(\\s*${s.durationMinutes}\\s*min\\s*\\)`, "i").test(s.name);
@@ -321,6 +322,7 @@ export const AppointmentForm: React.FC<AppointmentFormProps> = ({
                 {bookingSlots.slots.map((slot, idx) => {
                   const slotIsoLocal = toDateTimeLocalInput(slot.startTime);
                   const slotClock = slotIsoLocal.slice(11, 16) || slot.slot;
+                  // Slots outside normal working hours remain bookable (amber "*") when providers enable includeOutsideHours.
                   const available =
                     slot.available !== false && !slot.overlaps && !slot.inPast;
                   const isPicked = Boolean(startTime) && startTime === slotIsoLocal;
@@ -384,6 +386,7 @@ export const AppointmentForm: React.FC<AppointmentFormProps> = ({
                     : copy.notSelectedYet}
                 </span>
               </div>
+              {/* Hidden mirror input preserves programmatic/test form binding alongside the visual slot display. */}
               <input
                 type="text"
                 value={startTime}
@@ -415,6 +418,7 @@ export const AppointmentForm: React.FC<AppointmentFormProps> = ({
                     : "--:--"}
                 </span>
               </div>
+              {/* Hidden mirror input preserves programmatic/test form binding alongside the computed end-time display. */}
               <input
                 type="text"
                 value={endTime}

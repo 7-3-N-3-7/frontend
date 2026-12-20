@@ -52,6 +52,7 @@ export type UserProfileDto = DeepReadonly<
 // 2. FEATURE API SERVICE (Module-Private — DO NOT EXPORT! Mirrors package-private in Java)
 // ============================================================================
 
+// Creation allows only canonical CLIENT/THERAPIST/ADMIN roles; list filtering also folds Keycloak/platform aliases (PROVIDER, MANAGEMENT).
 export function validateUserRole(role?: string | null): void {
   DomainGuard.require(
     Boolean(role && /^(CLIENT|ADMIN|THERAPIST)$/.test(role)),
@@ -237,6 +238,7 @@ const USER_COPY: Record<SupportedUiLocale, UserCopy> = {
   },
 };
 
+// Mount useBaseCrud strictly inside RoleGuard so non-ADMIN sessions never trigger GET /api/backend/users.
 const UserFeatureAuthorizedContent: React.FC = () => {
   const locale = useUiLocale();
   const copy = USER_COPY[locale];
@@ -251,6 +253,7 @@ const UserFeatureAuthorizedContent: React.FC = () => {
   const [roleFilter, setRoleFilter] = useState<'ALL' | 'ADMIN' | 'THERAPIST' | 'CLIENT'>('ALL');
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
+  // Fold Keycloak/platform alias roles (PROVIDER -> THERAPIST, MANAGEMENT -> ADMIN) into the canonical filter buckets.
   const filteredUsers = users.filter((u) => {
     const uRole = String(u.role || '').toUpperCase();
     const matchesRole =
@@ -266,6 +269,7 @@ const UserFeatureAuthorizedContent: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    // Omit blank email rather than sending "" so optional-email backend validation does not reject the payload.
     const trimmedEmail = email.trim();
     const created = await createItem({
       username,
@@ -478,6 +482,7 @@ const UserForbiddenNotice: React.FC = () => {
   );
 };
 
+// Isolate UserFeatureAuthorizedContent behind ADMIN RoleGuard to block unauthorized /api/backend/users fetches on mount.
 export const UserFeatureView: React.FC = () => (
   <RoleGuard
     allowed={["ADMIN"]}

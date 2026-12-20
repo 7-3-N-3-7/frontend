@@ -247,6 +247,7 @@ export const AppointmentList: React.FC<AppointmentListProps> = ({
               item.therapistName || matchedProvider?.displayName;
             const resolvedOrgName =
               item.organisationName || matchedProvider?.organisationName;
+            // Resolve the appointment's own therapist schedule so rescheduling respects that provider's closed days.
             const rescheduleSchedule = matchedProvider?.workingHoursJson
               ? parseWeeklySchedule(matchedProvider.workingHoursJson)
               : undefined;
@@ -458,6 +459,7 @@ export const AppointmentList: React.FC<AppointmentListProps> = ({
                                 ? `${formatIsoDateHuman(rescheduleStart.slice(0, 10), locale)} · ${rescheduleStart.slice(11, 16)}`
                                 : "--:--"}
                             </span>
+                            {/* Hidden mirror input allows tests/assistive tools to set reschedule timestamps directly. */}
                             <input
                               type="text"
                               value={rescheduleStart}
@@ -478,6 +480,7 @@ export const AppointmentList: React.FC<AppointmentListProps> = ({
                                 ? `${formatIsoDateHuman(rescheduleEnd.slice(0, 10), locale)} · ${rescheduleEnd.slice(11, 16)}`
                                 : "--:--"}
                             </span>
+                            {/* Hidden mirror input allows tests/assistive tools to set reschedule timestamps directly. */}
                             <input
                               type="text"
                               value={rescheduleEnd}
@@ -559,6 +562,7 @@ export const AppointmentList: React.FC<AppointmentListProps> = ({
                             );
                           })}
                         </ul>
+                        {/* Hide raw JGit SHAs from clients; expose collapsed technical audit trail to providers only. */}
                         {!isClientMode && (
                           <details
                             data-testid={`technical-audit-history-${item.id}`}

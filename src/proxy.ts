@@ -8,6 +8,7 @@ import { sessionCookieName } from './lib/auth-cookies';
 const intlMiddleware = createIntlMiddleware(routing);
 
 export default async function proxy(request: NextRequest) {
+  // Trust leftmost X-Forwarded-Host/Proto behind Traefik to route across landing (<domain>), portal (platform.*), and reports (reports.*) virtual hosts.
   const url = request.nextUrl;
   const rawHost =
     request.headers.get('x-forwarded-host') ||
@@ -68,6 +69,7 @@ export default async function proxy(request: NextRequest) {
     return response;
   }
 
+  // Keep localeRegex and config.matcher in sync with SUPPORTED_LOCALE_CODES in src/i18n/routing.ts.
   const localeRegex = /^\/(en|da|fr|es|de|sv|no|nl|it|pl|fi|pt|is)(?=\/|$)/;
   const pathWithoutLocale = url.pathname.replace(localeRegex, '') || '/';
   const isPublicPath =
@@ -75,6 +77,7 @@ export default async function proxy(request: NextRequest) {
   const isDashboardPath = pathWithoutLocale.startsWith('/dashboard');
   const requiresAuthentication =
     isDashboardPath || (isPlatformHost && !isPublicPath && pathWithoutLocale !== '/');
+  // Lazy JWT decoding: only read the NextAuth session token on protected routes or root landing redirects.
   const shouldReadToken =
     requiresAuthentication || pathWithoutLocale === '/';
 
@@ -111,6 +114,8 @@ export default async function proxy(request: NextRequest) {
     );
   }
 
+  // Hierarchical RBAC normalization: strip ROLE_ prefixes, fold aliases (management=admin, provider=therapist),
+  // and grant admins inherited access to therapist routes.
   const normalizedRoles = Array.isArray(token?.roles)
     ? (token.roles as unknown[]).map((r) =>
         String(r).toLowerCase().replace(/^role_/, '')
@@ -177,6 +182,8 @@ export default async function proxy(request: NextRequest) {
   return response;
 }
 
+// Keep locale matcher in sync with SUPPORTED_LOCALE_CODES in src/i18n/routing.ts.
+// Extensionless paths (e.g. /frontend-cucumber, /frontend-coverage) match the negative-lookahead pattern and are handled by the report rewrites above.
 export const config = {
   matcher: [
     '/',

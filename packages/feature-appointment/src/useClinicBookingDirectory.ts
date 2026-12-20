@@ -129,6 +129,7 @@ export function useClinicBookingDirectory(params: UseClinicBookingDirectoryParam
       setProviders(loadedProviders);
       setServices(loadedServices);
 
+      // Exclude self in client mode and prefer a provider with an ACTIVE GDPR handshake over the first directory entry.
       const pool = isProviderPortal
         ? loadedProviders.filter((p) => p.userUuid === authUser?.id)
         : isClientMode && hasLiveUuid
@@ -291,6 +292,7 @@ export function useClinicBookingDirectory(params: UseClinicBookingDirectoryParam
       ? selectedService.durationMinutes
       : timefoldDuration;
 
+  // Preview unsaved schedule edits live for providers; ignore legacy plain-text hours lacking per-day closed flags.
   const selectedProviderSchedule = useMemo<WeeklyScheduleConfig | null>(() => {
     if (isProviderPortal && showSchedulePanel) {
       return weeklySchedule;
@@ -309,6 +311,7 @@ export function useClinicBookingDirectory(params: UseClinicBookingDirectoryParam
     effectiveTherapistUuid,
   ]);
 
+  // Advance closed default dates to the next open day (capped at 14 days); anchor at 12:00Z to avoid DST drift.
   useEffect(() => {
     if (!selectedProviderSchedule || startTime || !bookingDate) return;
     if (!isDayClosed(selectedProviderSchedule, bookingDate)) return;

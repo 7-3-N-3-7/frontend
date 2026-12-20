@@ -58,6 +58,7 @@ export interface AuthContextValue {
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
+// Distinguishes unmounted unit tests (false) from an active AuthProvider still loading a session (true with user === null).
 const AuthProviderPresenceContext = createContext<boolean>(false);
 
 /**
@@ -161,6 +162,8 @@ export interface UseBaseCrudResult<DTO extends HasId<ID>, ID = string> {
  * [AbstractClass: BaseApiService<DTO, ID>] til komponentens livscyklus.
  * @Spejler: BaseWebCore.BaseController
  */
+// Mutations are server-confirmed (pessimistic, non-optimistic) and normalize thrown errors into ProblemDetail state.
+// IMPORTANT: pass a referentially stable service instance (module singleton or useMemo) to avoid infinite refetch loops.
 export function useBaseCrud<DTO extends HasId<ID>, ID = string>(
   service: BaseApiService<DTO, ID>,
   autoFetch = true
@@ -265,6 +268,7 @@ export function useBaseCrud<DTO extends HasId<ID>, ID = string>(
     [service, handleException]
   );
 
+  // Depends on fetchAll -> service; unstable service instances will re-trigger fetches on every render.
   useEffect(() => {
     if (autoFetch) {
       void fetchAll();
@@ -340,6 +344,7 @@ function localizeProblemMessage(message: string | undefined, langKey: string): s
   if (!message) return "";
   if (langKey !== "da") return message;
   const mapped = PROBLEM_DETAIL_MAP_DA[message] ?? message;
+  // Normalize legacy "hjemmeadresse" wording into clinical domain copy ("klinikadresse").
   return mapped.replaceAll("hjemmeadresse", "klinikadresse");
 }
 
@@ -368,6 +373,7 @@ export const ProblemAlert: React.FC<ProblemAlertProps> = ({
   const activeProblem = error ?? problem ?? null;
   if (!activeProblem) return null;
 
+  // Client-only fallback reads document.documentElement.lang when no explicit locale prop is supplied.
   const rawLocale = locale || document.documentElement.lang || "da";
   const langKey = rawLocale.slice(0, 2).toLowerCase();
   const dismissCopy = PROBLEM_DISMISS_LABELS[langKey] ?? PROBLEM_DISMISS_LABELS.da;
@@ -379,6 +385,7 @@ export const ProblemAlert: React.FC<ProblemAlertProps> = ({
   const localizedDetail = localizeProblemMessage(activeProblem.detail, langKey);
   const fieldErrors = activeProblem.fieldErrors ?? activeProblem.fields;
   const fieldEntries = fieldErrors ? Object.entries(fieldErrors) : [];
+  // Avoid repeating the same validation text in both banner detail and a single-item field list.
   const isDuplicateSingleField =
     fieldEntries.length === 1 &&
     localizeProblemMessage(fieldEntries[0][1], langKey) === localizedDetail;

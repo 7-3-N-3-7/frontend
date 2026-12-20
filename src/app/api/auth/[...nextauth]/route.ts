@@ -28,6 +28,7 @@ async function refreshAccessToken(token: any) {
       throw refreshedTokens;
     }
 
+    // UTF-8-safe Base64URL JWT decode preserves Nordic characters (æøå) in claims without an extra userinfo call.
     const base64Url = refreshedTokens.access_token.split('.')[1];
     const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
     const jsonPayload = decodeURIComponent(
@@ -51,6 +52,7 @@ async function refreshAccessToken(token: any) {
     };
   } catch (error) {
     console.error("RefreshAccessTokenError", error);
+    // Stamp error so the BFF proxy stops forwarding the expired access token.
     return {
       ...token,
       error: "RefreshAccessTokenError",
@@ -130,6 +132,8 @@ export const authOptions: AuthOptions = {
     }
   },
   callbacks: {
+    // Open-redirect guard: permit same-origin paths and trusted <domain> <-> platform.<domain> handoffs
+    // (equating 127.0.0.1 and localhost in dev); reject all external hosts.
     async redirect({ url, baseUrl }) {
       if (url.startsWith("/")) {
         return `${baseUrl}${url}`;

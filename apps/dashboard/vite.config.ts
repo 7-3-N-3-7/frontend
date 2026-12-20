@@ -15,6 +15,8 @@ export default defineConfig({
   server: {
     port: 5174,
     proxy: {
+      // Route /api calls through the Next.js BFF (port 3000) rather than directly to Spring Boot
+      // so /api/backend/* path rewriting is preserved.
       "/api": {
         target: process.env.VITE_API_PROXY_TARGET || "http://localhost:3000",
         changeOrigin: true,

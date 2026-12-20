@@ -128,6 +128,8 @@ export function filterPcl5ClientsByQuery(
   });
 }
 
+// --- 1B. DSM-5 PCL-5 20-Item Instrument (Clusters B/C/D/E, 0-4 Likert => 0-80) & Cutoffs ---
+
 export interface Pcl5ClusterMeta {
   readonly id: 'B' | 'C' | 'D' | 'E';
   readonly startIndex: number;
@@ -303,6 +305,7 @@ export const PCL5_CLUSTERS: readonly Pcl5ClusterMeta[] = [
   },
 ];
 
+// Standard DSM-5 clinical threshold is >= 33 (probable PTSD); 20 = sub-threshold, 50 = severe (4 clusters: B=5, C=2, D=7, E=6 items).
 export const MIN_PCL5_SCORE = 0;
 export const MAX_PCL5_SCORE = 80;
 export const MILD_PTSD_CUTOFF_SCORE = 20;
@@ -316,6 +319,7 @@ export function calculatePcl5Severity(score: number): string {
   return 'Minimal';
 }
 
+// Maps both current calculatePcl5Severity() outputs and legacy backend severity strings for stored assessments.
 const SEVERITY_LABELS: Record<SupportedUiLocale, Record<string, string>> = {
   da: {
     Minimal: 'Minimal belastning',
@@ -623,6 +627,7 @@ const psychotraumatologyService = new PsychotraumatologyApiService();
 // 3. FEATURE VIEW (Exported React Entrypoint for this Vertical Slice)
 // ============================================================================
 
+// Spring Boot serializes UTC LocalDateTime values without a timezone suffix; append "Z" to prevent local-time misparsing.
 export function normalizeUtcTimestamp(raw?: string | null): string {
   const trimmed = (raw || '').trim();
   if (!trimmed) return '';
@@ -683,6 +688,7 @@ export const PsychotraumatologyFeatureView: React.FC<
 
   const effectiveClientUuid = isClientSelfView ? auth?.user.id ?? '' : clientUuid;
   const filteredClientOptions = filterPcl5ClientsByQuery(clientOptions, clientSearch);
+  // Defense-in-depth client scoping; retain entries without clientUuid for standalone unit-test fixtures.
   const visibleTests =
     isClientSelfView && auth
       ? tests.filter((t) => !t.clientUuid || t.clientUuid === auth.user.id)
@@ -698,6 +704,8 @@ export const PsychotraumatologyFeatureView: React.FC<
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    // Enforce full 20-item completion in wizard mode (partial sums invalidate the >=33 cutoff),
+    // block therapists from self-screening as a client, and store [total] vs. 20-item answersJson accordingly.
     if (!manualMode && answeredCount < 20) {
       const detail = copy.incompleteDetail.replace('{answered}', String(answeredCount));
       setError({

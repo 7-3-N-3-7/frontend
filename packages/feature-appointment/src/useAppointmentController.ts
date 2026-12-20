@@ -29,6 +29,8 @@ export function useAppointmentController(portalMode?: "client" | "provider") {
   const auth = useOptionalAuth();
   const locale = useUiLocale();
   const copy = APPOINTMENT_COPY[locale];
+  // Explicit portalMode overrides role inference; isProviderPortal requires a live UUID,
+  // while !auth keeps weekly schedule editing testable outside AuthProvider.
   const hasLiveUuid = Boolean(auth?.user.id && UUID_PATTERN.test(auth.user.id));
   const isTherapist = Boolean(auth?.hasRole("PROVIDER"));
   const isClientMode =
@@ -181,6 +183,7 @@ export function useAppointmentController(portalMode?: "client" | "provider") {
         therapistUuid: targetTherapist,
         date: rescheduleDate,
         durationMinutes: rescheduleDuration,
+        // Exclude the appointment being rescheduled so Timefold does not treat its current slot as a conflict.
         excludeAppointmentId: rescheduleId,
         includeOutsideHours: isProviderPortal && includeOutsideHours,
       })
@@ -207,6 +210,7 @@ export function useAppointmentController(portalMode?: "client" | "provider") {
     includeOutsideHours,
   ]);
 
+  // Keep locally cancelled appointments visible under the Cancelled tab after useBaseCrud.remove() drops them from items.
   const rawSourceItems = useMemo(() => {
     const baseList = windowItems ?? items;
     if (locallyCancelledItems.length === 0) return baseList;
@@ -215,6 +219,7 @@ export function useAppointmentController(portalMode?: "client" | "provider") {
     return extras.length > 0 ? [...baseList, ...extras] : baseList;
   }, [windowItems, items, locallyCancelledItems]);
 
+  // Scope appointments to the current user while allowing ownerless legacy/unit-test fixtures through.
   const activeSourceItems = useMemo(() => {
     if (!hasLiveUuid || !auth?.user.id) return rawSourceItems;
     return rawSourceItems.filter((a) =>
@@ -334,6 +339,7 @@ export function useAppointmentController(portalMode?: "client" | "provider") {
     }
   };
 
+  // Client portal queries the server-side date window endpoint; provider/offline modes filter loaded items client-side.
   const handleApplyDateFilter = async () => {
     if (hasLiveUuid && isClientMode && auth?.user.id && (dateFrom || dateTo)) {
       setFilterLoading(true);

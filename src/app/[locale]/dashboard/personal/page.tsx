@@ -55,6 +55,7 @@ export default async function PersonalDashboard({
 
   const userName = session?.user?.name || t("defaultUser");
 
+  // Filter out legacy backend smoke-test probe text ("sensitive enterprise data") so technical strings never surface in the client UI.
   const rawSecure = typeof secureData?.data === "string" ? secureData.data.trim() : "";
   const secureStatus =
     rawSecure && !/sensitive enterprise data/i.test(rawSecure)

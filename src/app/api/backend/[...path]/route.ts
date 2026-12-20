@@ -9,6 +9,8 @@ function resolveBackendUrl(): string {
   return process.env.BACKEND_INTERNAL_URL || 'http://localhost:8081';
 }
 
+// Ephemeral process-local BFF caches (reset on restart/replica scale) bridging immutable backend invoices
+// and business-db users lacking email fields.
 const VOIDED_INVOICE_IDS = new Set<string>();
 const USER_EMAIL_BY_USERNAME = new Map<string, string>();
 
@@ -16,6 +18,7 @@ async function proxyRequest(
   req: NextRequest,
   context: { params: Promise<{ path: string[] }> }
 ) {
+  // Keep decoded targetPath for BFF route matching and rawTargetPath for upstream forwarding to avoid double URL-decoding.
   const { path } = await context.params;
   const decodedSegments = path.map((segment) => {
     try {
@@ -28,7 +31,7 @@ async function proxyRequest(
   const rawTargetPath = path.join('/');
   const targetUrl = `${resolveBackendUrl()}/api/v1/${rawTargetPath}${req.nextUrl.search}`;
 
-  // getServerSession triggers NextAuth's jwt() callback which refreshes expired Keycloak tokens
+  // Call getServerSession (triggers NextAuth jwt() refresh of expired Keycloak tokens) alongside getToken (raw JWT fallback).
   const session: any = await getServerSession(authOptions);
   const token: any = await getToken({
     req,
@@ -36,6 +39,8 @@ async function proxyRequest(
     cookieName: sessionCookieName,
   });
 
+  // BFF Trust Boundary: construct a fresh headers map so raw browser cookies never reach Spring Boot;
+  // verified NextAuth session/JWT claims take precedence over incoming X-Auth-* test headers and are HMAC-SHA256 signed below.
   const headers: Record<string, string> = {
     Accept: 'application/json',
   };
@@ -83,6 +88,7 @@ async function proxyRequest(
   if (email) headers['X-Auth-Email'] = String(email);
   if (roles.length > 0) headers['X-Auth-Roles'] = roles.join(',');
 
+  // Sign verified X-Auth-* headers with HMAC-SHA256 so Spring Boot SecurityConfig.bffSessionHeaderFilter() accepts them.
   if (userUuid || username || fullName || email || roles.length > 0) {
     const hmacHeaders = signBffAuthHeaders({
       userUuid: headers['X-Auth-User-Uuid'],
@@ -118,6 +124,7 @@ async function proxyRequest(
   const isAdminCaller =
     normalizedRolesHeader.includes('admin') || normalizedRolesHeader.includes('management');
 
+  // Pre-flight intercept: synthetic "kc:<uuid>" IDs represent Keycloak-only accounts absent from business-db.
   if (req.method === 'DELETE' && targetPath.startsWith('users/kc:') && isAdminCaller) {
     const kcUuid = targetPath.slice('users/kc:'.length).trim();
     if (kcUuid) {
@@ -138,6 +145,7 @@ async function proxyRequest(
     }
   }
 
+  // Pre-delete GET before 204 DELETE so post-delete Keycloak IAM cleanup can resolve the account by username.
   let deletedUsername: string | null = null;
   if (req.method === 'DELETE' && /^users\/[^/]+$/.test(targetPath)) {
     try {
@@ -157,6 +165,7 @@ async function proxyRequest(
     }
   }
 
+  // Strip plaintext password from business-db forwardBody while keeping raw body intact for post-success Keycloak IAM provisioning.
   const isUserMutationPath =
     (req.method === 'POST' && targetPath === 'users') ||
     ((req.method === 'PUT' || req.method === 'PATCH') && /^users\/[^/]+$/.test(targetPath));
@@ -183,6 +192,8 @@ async function proxyRequest(
       });
     }
 
+    // Immutable ledger fallback: if Spring Boot rejects hard-deleting an invoice with 404, record it as voided
+    // and issue a best-effort /refund credit note when status is PAID before returning 204.
     if (
       req.method === 'DELETE' &&
       /^finance\/[^/]+$/.test(targetPath) &&
@@ -244,6 +255,8 @@ async function proxyRequest(
       });
     }
 
+    // Post-mutation Keycloak IAM sync: BFF owns dual-write to Keycloak Admin API so Spring Boot stays decoupled
+    // from Keycloak admin credentials while new accounts and upgraded therapist/admin realm roles activate on useSession().update().
     if (backendRes.ok && req.method === 'POST' && targetPath === 'users' && body) {
       try {
         const userPayload = JSON.parse(body) as {
@@ -322,6 +335,7 @@ async function proxyRequest(
       responseHeaders.set('Cache-Control', 'no-store, must-revalidate');
     }
 
+    // NextResponse throws TypeError if a non-null body is supplied for null-body HTTP statuses (204/205/304).
     const isNullBodyStatus =
       backendRes.status === 204 || backendRes.status === 205 || backendRes.status === 304;
     return new NextResponse(isNullBodyStatus ? null : responseText, {
@@ -474,6 +488,7 @@ async function getKeycloakAdminContext(): Promise<{
   };
 }
 
+// Hierarchical role mapping: ADMIN/MANAGEMENT inherit client+therapist+admin realm roles; THERAPIST/PROVIDER inherit client+therapist.
 function mapUserRoleToKeycloakRoles(role: string): string[] {
   const upper = role.trim().toUpperCase();
   if (upper === 'ADMIN' || upper === 'MANAGEMENT') {
@@ -602,6 +617,8 @@ async function syncKeycloakUserDeleteById(kcUserId: string): Promise<void> {
   }
 }
 
+// 3-source user federation for admin views: merges business-db users, Keycloak realm accounts (synthetic "kc:<uuid>" IDs),
+// and clinic directory providers to enrich emails and roles.
 async function mergeKeycloakUsersIntoList(
   responseText: string,
   headers: Record<string, string>
@@ -724,6 +741,7 @@ async function mergeKeycloakUsersIntoList(
   }
 }
 
+// Pre-flight CVR hijacking guard: returns RFC 7807 409 if another provider already owns the same CVR under a different organisation name.
 async function checkCvrCollision(params: {
   body: string;
   userUuid: string;
@@ -877,6 +895,10 @@ async function filterScopedInvoices(params: {
   });
 }
 
+/**
+ * Defense-in-depth BFF multi-tenant scoping: restricts clients to own records and therapists to own + ACTIVE-handshake
+ * client records (and shared journals); recomputes tenant-scoped Danish GL totals (1100/1200/4100/5100) locally.
+ */
 async function scopeGetResponse(params: {
   targetPath: string;
   searchParams: URLSearchParams;
@@ -966,6 +988,8 @@ async function scopeGetResponse(params: {
     return responseText;
   }
 
+  // Recompute tenant-scoped Danish chart-of-accounts totals (1100 Bank, 1200 Receivables, 4100 Revenue, 5100 Refunds)
+  // locally from filtered invoices to prevent cross-clinic ledger leakage.
   if (targetPath === 'finance/ledger/summary' && parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
     if (isAdminOrMgmt && VOIDED_INVOICE_IDS.size === 0) {
       return responseText;
@@ -1106,6 +1130,7 @@ async function scopeGetResponse(params: {
         return item?.userId ? item : { ...item, userId: resolvedUuid };
       });
 
+    // Synthesize minimal client cards for ACTIVE handshakes whose clients lack a full profile row in /clinic/clients.
     for (const hs of activeHandshakes) {
       if (representedUuids.has(hs.clientUuid)) continue;
       const normalizedHsName = hs.clientName?.toLowerCase();

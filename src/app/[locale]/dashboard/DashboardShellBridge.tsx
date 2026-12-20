@@ -113,6 +113,7 @@ function buildTabHref(
   return query ? `${pathname}?${query}` : pathname;
 }
 
+// Isolate useSearchParams() in render-null Suspense children so surrounding App Router shells do not opt out of SSR.
 const TabSearchParamObserver: React.FC<{
   onParamsChange: (tab: string | null, query: string) => void;
 }> = ({ onParamsChange }) => {
@@ -130,6 +131,7 @@ interface DashboardShellBridgeProps {
   children: React.ReactNode;
 }
 
+// Isolate useSearchParams() in a render-null Suspense child so DashboardShellInner preserves App Router SSR.
 const DashboardSearchParamsObserver: React.FC<{
   onSearchParamsChange: (tab: string | null, query: string, banner: "emailVerified" | "welcome" | null) => void;
 }> = ({ onSearchParamsChange }) => {
@@ -204,6 +206,7 @@ const DashboardShellInner: React.FC<DashboardShellBridgeProps> = ({
     router.refresh();
   };
 
+  // Call signOut({ redirect: false }) and navigate manually so the active reverse-proxy origin and locale prefix are preserved.
   const handleLogout = async () => {
     const targetUrl =
       typeof window !== "undefined"
@@ -348,6 +351,7 @@ export const SyncedClientPortalWorkspace: React.FC<
         secureStatus={secureStatus}
         activeTab={activeTab}
         onRoleUpgraded={async () => {
+          // Trigger NextAuth jwt(trigger="update") to refresh Keycloak realm roles into the cookie, then refresh RSC routes.
           await update();
           router.refresh();
         }}
@@ -409,6 +413,7 @@ export const SyncedTherapistWorkspace: React.FC<
         initialTab={defaultTab}
         activeTab={activeTab}
         onRoleUpgraded={async () => {
+          // Trigger NextAuth jwt(trigger="update") to refresh Keycloak realm roles into the cookie, then refresh RSC routes.
           await update();
           router.refresh();
         }}

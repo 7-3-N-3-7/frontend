@@ -70,6 +70,7 @@ import {
 // 1. DTOs & DOMAIN MODELS (1:1 with ClinicPlatformFeature.java)
 // ==========================================
 
+// DeepReadonly wrappers enforce immutable cross-slice DTOs; extra optional fields bridge flat/legacy endpoint shapes.
 export type OrganisationDto = DeepReadonly<
   components["schemas"]["OrganisationDto"] & {
     contactEmail?: string;
@@ -171,6 +172,8 @@ export type HandshakeRequestDto = DeepReadonly<{
 export function isValidDanishCvr(cvr: string): boolean {
   return /^\d{8}$/.test((cvr || "").trim());
 }
+
+// --- 1B. Localization Lookups & Directory Deduplication Helpers ---
 
 export const CLINIC_PAGE_SIZE = 10;
 
@@ -346,6 +349,7 @@ export function localizeMissingField(
   return map[key] || raw;
 }
 
+// Deduplicate by normalized ID first; on name collision with a valid ID, upgrade the earlier stub in place.
 export function deduplicateClinicProviders(
   providers: ReadonlyArray<ProviderProfileDto>
 ): ProviderProfileDto[] {
@@ -469,6 +473,7 @@ export function filterAndDeduplicateClinicClients(
     if (excludeEmail && email === excludeEmail) {
       continue;
     }
+    // Defense-in-depth: exclude therapist/BDD fixture accounts that also carry a ClientProfile row.
     if (/^dr\.\s/i.test(name) || /_terapeut/i.test(name) || /_terapeut/i.test(email)) {
       continue;
     }
@@ -515,6 +520,8 @@ class ClinicPlatformApiService extends BaseApiService<
 
 const clinicPlatformApi = new ClinicPlatformApiService();
 
+// Shared BFF fetch helper for non-CRUD clinic endpoints (/me, /directory, /handshakes, /services)
+// with 204/empty-body handling and RFC 7807 error normalization.
 async function requestClinicJson<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, {
     ...init,
@@ -1401,6 +1408,8 @@ export const ClinicPlatformFeatureView: React.FC = () => {
 // 4. PORTAL WORKSPACE WRAPPERS (Next.js App Router Integration)
 // ==========================================
 
+// --- 4A. Portal Shell Routing, RBAC Mapping & Connected Shell ---
+
 export type MeUserContext = Partial<components["schemas"]["MeUserContextDto"]>;
 
 export interface ResolvePortalShellInput {
@@ -1850,6 +1859,7 @@ export interface ResolvedPortalShellConfig {
  * Konverterer `/api/backend/clinic/me` payload til frontendens RBAC-brugerkontrakt.
  */
 export function mapMeToAuthenticatedUser(me: MeUserContext): AuthenticatedUser {
+  // Expand synonymous backend/Keycloak roles (THERAPIST<->PROVIDER, ADMIN<->MANAGEMENT) so all RoleGuards match consistently; default empty roles to CLIENT.
   const normalized = new Set<UserRole>();
   const rawRoles = (me.roles || []).map((role) => role.toUpperCase());
 
@@ -2225,6 +2235,7 @@ export const ConnectedPortalWorkspaceShell: React.FC<
     const handleRefresh = () => {
       loadMeContext();
     };
+    // Cross-view event bus: onboarding, service, and handshake mutations dispatch "edujournal:me-refresh" to sync shell badges and profile gaps.
     window.addEventListener("edujournal:me-refresh", handleRefresh);
     return () => {
       cancel();
@@ -2331,6 +2342,8 @@ export const ConnectedPortalWorkspaceShell: React.FC<
   );
 };
 
+// === 5. ROLE WORKSPACES (TherapistMultiWindowWorkspace & ClientPortalWorkspace) ===
+
 export type TherapistTab =
   | "overview"
   | "timeline"
@@ -2401,6 +2414,7 @@ export const TherapistMultiWindowWorkspace: React.FC<
         .catch(() => {});
     };
     loadPendingHandshakes();
+    // Subscribe to the cross-view "edujournal:me-refresh" event bus to refresh pending handshake counts.
     window.addEventListener("edujournal:me-refresh", loadPendingHandshakes);
     return () => {
       cancelled = true;
@@ -2573,6 +2587,7 @@ export const ClientPortalWorkspace: React.FC<ClientPortalWorkspaceProps> = ({
     [locale, i18nCache?.locale]
   );
   const displayUserName = userName ?? copy.defaultClient;
+  // Mask technical backend smoke-test strings ("Sensitive enterprise data...") with calm localized client copy.
   const sanitizedSecureStatus =
     secureStatus &&
     secureStatus.trim().length > 0 &&
@@ -2784,6 +2799,8 @@ export const ClientPortalWorkspace: React.FC<ClientPortalWorkspaceProps> = ({
   );
 };
 
+// === 6. CLIENT MARKETPLACE (ClientMarketplaceView) ===
+
 export const ClientMarketplaceView: React.FC = () => {
   const auth = useOptionalAuth();
   const locale = useUiLocale();
@@ -2828,6 +2845,7 @@ export const ClientMarketplaceView: React.FC = () => {
 
   const requestHandshake = async (provider: ProviderProfileDto) => {
     try {
+      // Request least-privilege consent scoped to the PSYCHOLOGY branch; client can tighten date/mood rules once active.
       await requestClinicJson("/api/backend/clinic/handshakes", {
         method: "POST",
         body: JSON.stringify({
@@ -3012,6 +3030,8 @@ export const ClientMarketplaceView: React.FC = () => {
   );
 };
 
+// === 7. CLIENT PROFILE & GDPR DATA-SHARING CONSENTS (ClientConsentAndProfileView) ===
+
 export const ClientConsentAndProfileView: React.FC = () => {
   const auth = useOptionalAuth();
   const locale = useUiLocale();
@@ -3084,6 +3104,7 @@ export const ClientConsentAndProfileView: React.FC = () => {
     }
   };
 
+  // Hydrate GDPR date bounds and the NO_MOOD_SCORES custom restriction token from the selected handshake.
   const handleToggleSettings = (handshakeId: string, hs: ClientTherapistHandshakeDto) => {
     if (expandedHandshakeId === handshakeId) {
       setExpandedHandshakeId(null);
@@ -3096,6 +3117,7 @@ export const ClientConsentAndProfileView: React.FC = () => {
     setNoMoodScores((hs.customRestrictions || "").includes("NO_MOOD_SCORES"));
   };
 
+  // GDPR consent update: empty date strings clear bounds; "NO_MOOD_SCORES" in customRestrictions masks mood metrics without changing status.
   const handleSaveDataSharing = async (handshakeId: string) => {
     setSharingSavedId(null);
     try {
@@ -3422,6 +3444,8 @@ export const ClientConsentAndProfileView: React.FC = () => {
   );
 };
 
+// === 8. THERAPIST CLINIC ONBOARDING, SERVICES & HANDSHAKE APPROVAL ===
+
 export interface TherapistClinicOnboardingViewProps {
   onOnboardingSuccess?: () => void | Promise<void>;
 }
@@ -3442,6 +3466,8 @@ const WEEKDAY_PREVIEW_SHORT: Record<SupportedUiLocale, Record<string, string>> =
   de: { monday: "Mo", mon: "Mo", tuesday: "Di", tue: "Di", wednesday: "Mi", wed: "Mi", thursday: "Do", thu: "Do", friday: "Fr", fri: "Fr", saturday: "Sa", sat: "Sa", sunday: "So", sun: "So" },
 };
 
+// Lock structured JSON schedules to read-only preview here to prevent corrupting WeeklyScheduleEditor's v1 payload;
+// only legacy plain-text hours are inline-editable.
 function formatWorkingHoursPreview(
   raw: string,
   locale: SupportedUiLocale
@@ -3560,6 +3586,7 @@ export const TherapistClinicOnboardingView: React.FC<
     e.preventDefault();
     setSavedNotice(false);
     try {
+      // Validate 8-digit Danish CVR client-side; IBAN and address completeness are enforced server-side via me.missingProfileFields.
       DomainGuard.requireNotBlank(organisationName, "Organisation name", "organisationName");
       DomainGuard.check(
         isValidDanishCvr(cvrNumber),
@@ -3585,6 +3612,7 @@ export const TherapistClinicOnboardingView: React.FC<
       await loadClinicData();
       setSavedNotice(true);
       await onOnboardingSuccess?.();
+      // Notify ConnectedPortalWorkspaceShell and workspaces to reload /me profile gaps and handshake badges.
       window.dispatchEvent(new CustomEvent("edujournal:me-refresh"));
     } catch (err) {
       setError(toProblemDetail(err));
@@ -3796,6 +3824,7 @@ export const TherapistClinicOnboardingView: React.FC<
           >
             {copy.onboardHoursPlaceholder}
           </label>
+          {/* Lock structured WeeklyScheduleEditor v1 JSON to read-only preview so inline edits cannot corrupt it. */}
           {(() => {
             const preview = formatWorkingHoursPreview(workingHoursJson, locale);
             return (
@@ -4128,6 +4157,8 @@ export const TherapistClinicOnboardingView: React.FC<
     </div>
   );
 };
+
+// === 9. PROFILE SETTINGS WORKSPACE SHORTCUT ===
 
 export const ProfileSettingsWorkspace: React.FC = () => {
   const auth = useOptionalAuth();

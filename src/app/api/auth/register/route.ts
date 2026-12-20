@@ -104,7 +104,9 @@ export async function POST(request: Request) {
       console.warn("Non-fatal: Could not sync initial client profile to backend:", profileErr);
     }
 
-    // 4. Send verification email with redirect_uri back to EduJournal (fallback without query/params if rejected)
+    // 4. Allowlist locale against redirect_uri path injection, then retry send-verify-email with progressively
+    // simpler redirect_uri values (deep-link with query -> locale root -> bare call) in case Keycloak's strict
+    // Valid Redirect URIs configuration rejects query strings or subpaths.
     const safeLocale = typeof locale === "string" && /^(da|en|fr|es|de)$/.test(locale) ? locale : "da";
     const originHeader = request.headers.get("origin") || process.env.NEXTAUTH_URL || "http://localhost";
     const cleanOrigin = originHeader.replace(/\/+$/, "");

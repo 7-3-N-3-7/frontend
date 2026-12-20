@@ -19,6 +19,7 @@ import React from "react";
 import { AuthGateway, GatewayRoleHint } from "@edujournal/core/auth-gateway";
 
 export interface LandingFeatureViewProps {
+  // Optional navigation override for unit tests to capture OIDC redirect URLs without mutating window.location.
   onNavigate?: (url: string) => void;
 }
 

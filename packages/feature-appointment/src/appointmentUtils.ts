@@ -109,6 +109,7 @@ export const CALENDAR_LABELS_BY_LOCALE: Record<
   },
 };
 
+// Prefix check distinguishing live backend UUIDs from synthetic offline/test IDs (e.g. "user-1").
 export const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-/i;
 
 export function getTodayIsoDate(): string {
@@ -336,6 +337,7 @@ export function deduplicateProviders(
       if (!idKey) {
         continue;
       }
+      // On name collision with a valid ID, upgrade the earlier stub in place while keeping its original displayName.
       const existingIdx = seenNames.get(nameKey)!;
       seenIds.add(idKey);
       result[existingIdx] = {
@@ -472,6 +474,7 @@ export function formatIsoDateHuman(
   return `${Number(dStr)}${cal.dayDot} ${formatHumanMonth(cal.months[monthIdx], locale)} ${yStr}`;
 }
 
+// Flatten nested organisation/provider objects returned by /clinic/directory vs. flat fields from /clinic/services.
 export function normalizeDirectoryProvider(
   raw: DirectoryProviderDto & {
     organisation?: { id?: string; name?: string };
@@ -499,6 +502,7 @@ export function normalizeDirectoryService(
   };
 }
 
+// Backend Timefold workingHoursWindow emits canonical Danish "Lukket" for closed days.
 export function localizeOpeningWindow(
   windowText: string,
   closedLabel: string
@@ -506,6 +510,7 @@ export function localizeOpeningWindow(
   return windowText.replaceAll("Lukket", closedLabel);
 }
 
+// Strip technical JGit [Branch:...] tags and rewrite embedded ISO timestamps into localized human dates.
 export function formatGitCommitSummary(
   rawMessage: string,
   locale: SupportedUiLocale
