@@ -1,6 +1,6 @@
 /* eslint-disable */
 // Auto-generated from Spring Boot OpenAPI (springdoc-openapi). Do not edit manually.
-// @openapi-sha256: 4eb9e593b848ddc00fd735c62dbe2285cf5fe174db7a5d6efa092eb096de60b5
+// @openapi-sha256: 5b61339fc0658c72316a3deee82c8e57959fc5c48c5e4fcac7b21c236cc63631
 export type paths = {
     "/api/users": {
         parameters: {
@@ -1510,7 +1510,7 @@ export type components = {
             locale: string;
             published?: boolean;
             translations: {
-                [key: string]: Record<string, never>;
+                [key: string]: unknown;
             };
             /** Format: date-time */
             updatedAt?: string;
@@ -1625,7 +1625,7 @@ export type components = {
             pageable?: components["schemas"]["PageableObject"];
             /** Format: int32 */
             size?: number;
-            sort?: components["schemas"]["SortObject"][];
+            sort?: components["schemas"]["SortObject"];
             /** Format: int64 */
             totalElements?: number;
             /** Format: int32 */
@@ -1643,7 +1643,7 @@ export type components = {
             pageable?: components["schemas"]["PageableObject"];
             /** Format: int32 */
             size?: number;
-            sort?: components["schemas"]["SortObject"][];
+            sort?: components["schemas"]["SortObject"];
             /** Format: int64 */
             totalElements?: number;
             /** Format: int32 */
@@ -1661,7 +1661,7 @@ export type components = {
             pageable?: components["schemas"]["PageableObject"];
             /** Format: int32 */
             size?: number;
-            sort?: components["schemas"]["SortObject"][];
+            sort?: components["schemas"]["SortObject"];
             /** Format: int64 */
             totalElements?: number;
             /** Format: int32 */
@@ -1679,7 +1679,7 @@ export type components = {
             pageable?: components["schemas"]["PageableObject"];
             /** Format: int32 */
             size?: number;
-            sort?: components["schemas"]["SortObject"][];
+            sort?: components["schemas"]["SortObject"];
             /** Format: int64 */
             totalElements?: number;
             /** Format: int32 */
@@ -1697,7 +1697,7 @@ export type components = {
             pageable?: components["schemas"]["PageableObject"];
             /** Format: int32 */
             size?: number;
-            sort?: components["schemas"]["SortObject"][];
+            sort?: components["schemas"]["SortObject"];
             /** Format: int64 */
             totalElements?: number;
             /** Format: int32 */
@@ -1715,7 +1715,7 @@ export type components = {
             pageable?: components["schemas"]["PageableObject"];
             /** Format: int32 */
             size?: number;
-            sort?: components["schemas"]["SortObject"][];
+            sort?: components["schemas"]["SortObject"];
             /** Format: int64 */
             totalElements?: number;
             /** Format: int32 */
@@ -1736,7 +1736,7 @@ export type components = {
             /** Format: int32 */
             pageSize?: number;
             paged?: boolean;
-            sort?: components["schemas"]["SortObject"][];
+            sort?: components["schemas"]["SortObject"];
             unpaged?: boolean;
         };
         PrepaidConsumeRequestDto: {
@@ -1809,7 +1809,7 @@ export type components = {
         };
         ReplaceTranslationsRequestDto: {
             translations: {
-                [key: string]: Record<string, never>;
+                [key: string]: unknown;
             };
         };
         SecureDataDto: {
@@ -1865,11 +1865,9 @@ export type components = {
             payImmediately?: boolean;
         };
         SortObject: {
-            ascending?: boolean;
-            direction?: string;
-            ignoreCase?: boolean;
-            nullHandling?: string;
-            property?: string;
+            empty?: boolean;
+            sorted?: boolean;
+            unsorted?: boolean;
         };
         TherapistClinicalNoteDto: {
             /** Format: uuid */
@@ -3654,7 +3652,7 @@ export interface operations {
                 };
                 content: {
                     "*/*": {
-                        [key: string]: Record<string, never>;
+                        [key: string]: unknown;
                     };
                 };
             };

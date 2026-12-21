@@ -2231,9 +2231,15 @@ describe("AppointmentFeature Trin 1 UI (Timefold AI, Reschedule, JGit, Filters &
     const tFirst = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
     const tSecond = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
     const clientId = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+    const weekdayKeys = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"] as const;
+    const openDayInThreeDays = weekdayKeys[(new Date().getDay() + 3) % 7];
     const scheduleJson = JSON.stringify({
       version: 1,
-      days: [{ day: "monday", enabled: true, intervals: [{ id: "m1", start: "09:00", end: "16:00" }] }],
+      days: weekdayKeys.map((day) => ({
+        day,
+        enabled: day === openDayInThreeDays,
+        intervals: day === openDayInThreeDays ? [{ id: "m1", start: "09:00", end: "16:00" }] : [],
+      })),
     });
 
     global.fetch = vi.fn().mockImplementation(async (input: RequestInfo | URL) => {
